@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; connect-src * 'unsafe-inline'; img-src * data: blob: 'unsafe-inline'; frame-src *; style-src * 'unsafe-inline'; font-src * data: blob: 'unsafe-inline';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{
+  --bg-1:#f8fbff; --bg-2:#eef7ff; --surface:#ffffff; --surface-2:#f8fbff;
+  --text-1:#16324f; --text-2:#49627d; --line:#dbe7f3; --line-strong:#bfd4e7;
+  --shadow:0 18px 50px rgba(38,70,108,.12); --shadow-soft:0 8px 24px rgba(38,70,108,.08);
+  --primary:#2563eb; --primary-2:#1d4ed8; --accent:#0ea5e9; --success:#16a34a;
+  --warning:#f59e0b; --danger:#ef4444; --base-size:32px; --opt-size:28px; --badge-size:50px;
+  --math-scale:112%; --radius-xl:24px; --radius-lg:18px; --radius-md:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  background:radial-gradient(circle at top left,#ffffff 0%,#f6fbff 32%,transparent 55%),linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 100%);
+  color:var(--text-1); min-height:100dvh; overflow-x:hidden; overflow-y:auto;
+}
+body.before-start .exam-shell, body.before-start .nav-arrow, body.before-start #floatingSubmitBtn{display:none!important}
+body.before-submit .btn-reveal, body.before-submit .btn-explain, body.before-submit .btn-check{display:none!important}
+body.after-submit .btn-reveal, body.after-submit .btn-explain{display:flex!important}
+.start-screen{
+  min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.start-card{
+  width:min(96%,760px); background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%); border:1px solid rgba(191,212,231,.85);
+  border-radius:28px; box-shadow:var(--shadow); padding:34px 30px; position:relative; overflow:hidden;
+}
+.start-card::before{content:""; position:absolute; inset:0 0 auto 0; height:7px; background:linear-gradient(90deg,var(--primary),var(--accent),#22c55e)}
+.start-title{font-size:42px; font-weight:900; text-align:center; margin:6px 0 10px; color:#16324f}
+.start-subtitle{font-size:19px; color:var(--text-2); text-align:center; margin-bottom:24px}
+.start-group{display:flex; flex-direction:column; gap:10px; margin-bottom:20px}
+.start-label{font-size:18px; font-weight:700}
+.start-input{
+  width:100%; padding:18px 20px; border-radius:18px; border:2px solid #cdddeb; outline:none;
+  font-size:24px; font-weight:700; color:var(--text-1); background:#fff; box-shadow:var(--shadow-soft)
+}
+.start-input:focus{border-color:#93c5fd; box-shadow:0 0 0 5px rgba(59,130,246,.12)}
+.start-actions{display:flex; justify-content:center; margin-top:16px}
+.start-btn{
+  min-width:220px; border:none; border-radius:18px; padding:16px 26px; cursor:pointer; color:#fff;
+  background:linear-gradient(135deg,#2563eb 0%,#0ea5e9 100%); font-size:24px; font-weight:900; box-shadow:0 14px 26px rgba(37,99,235,.22)
+}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn.secondary{background:linear-gradient(135deg,#64748b 0%,#334155 100%)}
+.start-btn.secondary:hover{transform:translateY(-2px)}
+.start-actions.column{flex-direction:column; gap:12px; align-items:center}
+.start-note{margin-top:18px; text-align:center; color:var(--text-2); font-size:15px}
+.exam-topbar{
+  width:min(95%,1480px); margin:10px auto 0; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.exam-user-badge,.exam-progress-badge{
+  background:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:10px 18px; box-shadow:var(--shadow-soft); font-weight:800;
+}
+.exam-shell{display:flex; flex-direction:column; align-items:center; min-height:100dvh}
+.slide-container{
+  width:min(95%,1480px); height:calc(100dvh - 90px); margin:9px auto 18px; background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+  border:1px solid rgba(191,212,231,.85); border-radius:var(--radius-xl); box-shadow:var(--shadow);
+  padding:22px 28px 20px; display:none; flex-direction:column; position:relative; overflow:hidden;
+}
+.slide-container::before{content:""; position:absolute; inset:0 0 auto 0; height:6px; background:linear-gradient(90deg,var(--primary),var(--accent),#22c55e)}
+.slide-container.active{display:flex; animation:slideIn .28s ease-out}
+.q-header{display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--line)}
+.header-left,.header-right{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.part-badge{background:linear-gradient(135deg,var(--primary) 0%, var(--accent) 100%); color:#fff; padding:11px 22px; border-radius:999px; font-size:19px; font-weight:800; text-transform:uppercase; box-shadow:0 10px 20px rgba(37,99,235,.24)}
+.zoom-btn,.timer,.btn-exit-html,.slide-counter,.btn-action,.btn-option,.btn-tf,input.answer-input,#floatingSubmitBtn{transition:all .2s ease}
+.zoom-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--text-1);font-size:22px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft)}
+.zoom-btn:hover{transform:translateY(-1px);background:#f6fbff;border-color:#9fc1df}
+.timer{font-size:22px;color:var(--text-1);font-weight:800;background:linear-gradient(180deg,#ffffff 0%, #f4f9ff 100%);padding:10px 22px;border-radius:999px;cursor:pointer;border:1px solid var(--line-strong);box-shadow:var(--shadow-soft);display:flex;align-items:center;gap:8px;min-width:190px;justify-content:center}
+.timer.running{color:#b91c1c;background:linear-gradient(180deg,#fff4f4 0%, #fee2e2 100%);border-color:#fca5a5;animation:pulse 1s infinite}
+.btn-exit-html{background:linear-gradient(135deg,#fb7185 0%, var(--danger) 100%);color:#fff;border:none;padding:10px 22px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 12px 24px rgba(239,68,68,.22)}
+.content-wrapper{flex-grow:1;overflow-y:auto;padding-right:10px;padding-bottom:20px;display:flex;flex-direction:column}
+.content-wrapper::-webkit-scrollbar{width:10px}
+.content-wrapper::-webkit-scrollbar-thumb{background:#cfe0ef;border-radius:999px;border:2px solid #f6fbff}
+.question-content{font-size:var(--base-size);font-weight:600;color:var(--text-1);margin-bottom:12px;line-height:1.55;text-align:justify}
+.q-label{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:6px 14px;margin-right:10px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#f59e0b 0%, #f97316 100%);font-weight:900;box-shadow:0 8px 18px rgba(249,115,22,.24)}
+mjx-container{font-size:var(--math-scale)!important;margin:0 3px!important}
+.img-container{text-align:center;margin:8px 0 14px;width:100%;padding:10px 0}
+.real-image{display:inline-block;max-width:92%;height:auto;max-height:410px;border-radius:18px;border:1px solid #cfe0ef;background:#fff;box-shadow:var(--shadow-soft);padding:6px;cursor:zoom-in}
+.options-stack{display:flex;flex-direction:column;gap:12px;width:100%}
+.options-stack .btn-option{width:100%;display:flex;align-items:flex-start}
+.options-stack .opt-text{flex:1}
+.btn-option{background:linear-gradient(180deg,#ffffff 0%, #f9fcff 100%);border:1px solid var(--line-strong);padding:16px 16px;font-size:var(--opt-size);border-radius:18px;cursor:pointer;text-align:left;font-weight:600;color:var(--text-1);display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-soft)}
+.btn-option:hover{transform:translateY(-2px);border-color:#9fc1df;background:#ffffff}
+.opt-badge{width:var(--badge-size);height:var(--badge-size);background:linear-gradient(135deg,var(--success) 0%, #22c55e 100%);color:#fff;border-radius:14px;display:flex;justify-content:center;align-items:center;font-weight:900;flex-shrink:0;box-shadow:0 10px 18px rgba(34,197,94,.18)}
+.btn-option.selected-answer{border-color:#60a5fa!important;background:linear-gradient(180deg,#eff6ff 0%, #dbeafe 100%)!important}
+.btn-option.correct{border-color:#86efac!important;background:linear-gradient(180deg,#f0fdf4 0%, #dcfce7 100%)!important}
+.btn-option.wrong{border-color:#fca5a5!important;background:linear-gradient(180deg,#fff5f5 0%, #fee2e2 100%)!important}
+.tf-container{display:flex;flex-direction:column;gap:14px;margin:8px 0 22px}
+.tf-row{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(180deg,#ffffff 0%, #f9fcff 100%);padding:16px 18px;border-radius:18px;border:1px solid #dbe7f3;box-shadow:var(--shadow-soft)}
+.tf-content{font-size:var(--opt-size);font-weight:600;color:var(--text-1);flex-grow:1}
+.tf-buttons{display:flex;gap:12px;min-width:180px}
+.btn-tf{border:1px solid var(--line-strong);background:linear-gradient(180deg,#ffffff 0%, #f4f9ff 100%);padding:11px 0;border-radius:12px;font-weight:900;cursor:pointer;flex:1;color:var(--text-2);text-align:center;font-size:22px;box-shadow:var(--shadow-soft)}
+.btn-tf.selected-answer{border-color:#60a5fa!important;background:#dbeafe!important;color:#1d4ed8!important}
+.btn-tf.user-correct{background:linear-gradient(135deg,#22c55e 0%, #16a34a 100%)!important;color:#fff!important;border-color:#16a34a!important}
+.btn-tf.user-wrong{background:linear-gradient(135deg,#f87171 0%, #ef4444 100%)!important;color:#fff!important;border-color:#dc2626!important}
+.btn-tf.reveal-true{border:2px solid #22c55e!important;color:#166534!important;background:#ecfdf5!important}
+.btn-tf.reveal-false{border:2px solid #ef4444!important;color:#b91c1c!important;background:#fef2f2!important}
+.short-answer-area{display:flex;flex-direction:column;align-items:center;margin:6px 0 28px;width:100%}
+.input-group{position:relative;width:min(74%, 820px)}
+input.answer-input{width:100%;padding:18px 24px;font-size:30px;border:2px solid #cdddeb;border-radius:18px;outline:none;text-align:center;font-weight:800;color:var(--text-1);background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);box-shadow:var(--shadow-soft)}
+input.answer-input:focus{border-color:#93c5fd;background:#fff;box-shadow:0 0 0 5px rgba(59,130,246,.12)}
+.explanation-box{display:none;margin-top:18px;padding:22px 24px;background:linear-gradient(180deg,#f4fbff 0%, #e9f7ff 100%);border:1px solid #bae6fd;border-left:8px solid var(--accent);border-radius:18px;animation:fadeIn .35s;box-shadow:var(--shadow-soft)}
+.explanation-title{font-weight:900;color:#0369a1;margin-bottom:10px;font-size:26px;display:flex;align-items:center;gap:10px}
+.explanation-content{font-size:var(--opt-size);color:var(--text-1);line-height:1.65}
+.actions-area{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.btn-action{color:#fff;border:none;padding:12px 22px;font-size:18px;font-weight:800;border-radius:14px;cursor:pointer;min-width:170px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 22px rgba(15,23,42,.12)}
+.btn-reveal{background:linear-gradient(135deg,#f59e0b 0%, #f97316 100%)}
+.btn-check{background:linear-gradient(135deg,#3b82f6 0%, var(--primary-2) 100%)}
+.btn-explain{background:linear-gradient(135deg,#10b981 0%, #059669 100%)}
+.slide-counter{font-size:18px;font-weight:900;color:var(--text-1);background:linear-gradient(180deg,#ffffff 0%, #edf6ff 100%);padding:10px 22px;border-radius:999px;border:1px solid #d7e6f3;box-shadow:var(--shadow-soft)}
+.nav-arrow{position:fixed;top:50%;transform:translateY(-50%);width:58px;height:74px;background:rgba(37,99,235,.16);color:#fff;font-size:34px;border:none;border-radius:18px;cursor:pointer;transition:.25s;z-index:100;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(10px);box-shadow:0 12px 28px rgba(37,99,235,.18)}
+.nav-arrow:hover{background:rgba(37,99,235,.9);transform:translateY(-50%) scale(1.04)}
+.nav-prev{left:10px}.nav-next{right:10px}
+#floatingSubmitBtn{position:fixed;right:18px;bottom:18px;z-index:150;background:linear-gradient(135deg,#16a34a 0%,#22c55e 100%);color:#fff;border:none;border-radius:999px;padding:16px 24px;font-size:20px;font-weight:900;box-shadow:0 18px 30px rgba(34,197,94,.24);cursor:pointer}
+#floatingSubmitBtn:hover{transform:translateY(-2px)}
+.result-overlay{position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:300}
+.result-overlay.show{display:flex}
+.result-card{width:min(96%,1200px); max-height:92dvh; overflow:auto; background:#fff; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--line-strong); padding:26px}
+.result-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.result-title{font-size:34px; font-weight:900; color:#16324f}
+.result-summary{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:14px 0 18px}
+.summary-box{background:#f8fbff; border:1px solid #dbe7f3; border-radius:18px; padding:14px 16px; box-shadow:var(--shadow-soft)}
+.summary-box .k{font-size:14px; color:var(--text-2); margin-bottom:6px}.summary-box .v{font-size:28px; font-weight:900}
+.result-table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:18px; box-shadow:var(--shadow-soft)}
+.result-table th,.result-table td{border:1px solid #dbe7f3; padding:10px 12px; font-size:16px; vertical-align:top}
+.result-table th{background:#eff6ff; text-align:center}
+.result-table td:nth-child(1),.result-table td:nth-child(2),.result-table td:nth-child(5),.result-table td:nth-child(6){text-align:center}
+.badge-ok,.badge-no{display:inline-flex; align-items:center; justify-content:center; min-width:88px; padding:6px 10px; border-radius:999px; font-weight:800}
+.badge-ok{background:#dcfce7; color:#166534}.badge-no{background:#fee2e2; color:#b91c1c}
+.result-actions{display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap; margin-top:18px}
+.result-btn{border:none; border-radius:14px; padding:12px 18px; font-size:16px; font-weight:800; cursor:pointer}
+.result-btn.primary{background:#2563eb; color:#fff}.result-btn.gray{background:#e5eef8; color:#16324f}
+.ranking-overlay{position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:310}
+.ranking-overlay.show{display:flex}
+.ranking-card{width:min(96%,1000px); max-height:92dvh; overflow:auto; background:#fff; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--line-strong); padding:26px}
+.ranking-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.ranking-title{font-size:34px; font-weight:900; color:#16324f}
+.ranking-note{color:#49627d; font-size:15px; margin-top:6px}
+.ranking-empty{padding:26px; text-align:center; color:var(--text-2); font-size:18px; background:#f8fbff; border:1px dashed #bfd4e7; border-radius:18px}
+.rank-badge{display:inline-flex; align-items:center; justify-content:center; min-width:42px; height:42px; border-radius:50%; font-weight:900; color:#fff}
+.rank-1{background:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)}
+.rank-2{background:linear-gradient(135deg,#94a3b8 0%,#64748b 100%)}
+.rank-3{background:linear-gradient(135deg,#b45309 0%,#92400e 100%)}
+.rank-other{background:linear-gradient(135deg,#60a5fa 0%,#2563eb 100%)}
+
+.feedback-popup{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) scale(.75);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;z-index:9999;pointer-events:none;transition:all .35s cubic-bezier(.175,.885,.32,1.275);filter:drop-shadow(0 18px 30px rgba(15,23,42,.2));background:rgba(255,255,255,.96);padding:20px 44px;border-radius:28px;text-align:center;border:4px solid transparent;backdrop-filter:blur(8px)}
+.feedback-popup.correct{border-color:#4ade80;color:#15803d}.feedback-popup.wrong{border-color:#f87171;color:#b91c1c}.feedback-popup .emoji{font-size:92px;line-height:1;margin-bottom:10px}.feedback-popup .message{font-size:36px;font-weight:900;white-space:nowrap}
+.feedback-popup.pop{transform:translate(-50%,-50%) scale(1);opacity:1}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.35)}70%{box-shadow:0 0 0 14px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+@media (max-width:1024px){:root{--base-size:26px;--opt-size:23px;--badge-size:44px;--math-scale:106%}}
+@media (max-width:768px){
+  :root{--base-size:20px;--opt-size:18px;--badge-size:36px;--math-scale:100%}
+  .start-title{font-size:30px}.start-btn{width:100%; font-size:20px}.start-actions.column{align-items:stretch}.start-input{font-size:20px}
+  .exam-topbar{width:100%; padding:0 12px}.slide-container{width:100%;height:calc(100dvh - 78px);padding:14px;border-radius:0;margin:0;border:none}
+  .q-header{flex-direction:column;align-items:stretch}.header-left,.header-right{justify-content:space-between;width:100%}
+  .part-badge{font-size:15px;padding:8px 14px}.btn-exit-html,.timer{font-size:15px;padding:8px 14px;min-width:118px}.zoom-btn{width:36px;height:36px;font-size:18px}
+  .tf-row{flex-direction:column;align-items:stretch}.tf-content{margin-bottom:8px}.tf-buttons{min-width:100%}.input-group{width:100%}
+  input.answer-input{font-size:24px;padding:15px}.nav-arrow{display:none}.actions-area{gap:10px}.btn-action{flex:1;min-width:130px;font-size:15px;padding:10px}.slide-counter{font-size:15px;width:100%;text-align:center;order:3;margin-top:4px}
+  #floatingSubmitBtn{left:12px; right:12px; bottom:12px; border-radius:18px}
+}
+</style>
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], processEscapes: true }, chtml: { scale: 1, matchFontHeight: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style id="imath-options-stack-style">.options-stack{display:flex;flex-direction:column;gap:12px;width:100%;}.options-stack .btn-option{width:100%;display:flex;align-items:flex-start;}.options-stack .opt-text{flex:1;}</style></head>
+<body class="before-start before-submit">
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <div class="start-title">BÀI THI TRẮC NGHIỆM</div>
+    <div class="start-subtitle">Nhập họ và tên học sinh trước khi vào làm bài.</div>
+    <div class="start-group">
+      <label for="studentNameInput" class="start-label">Họ tên học sinh</label>
+      <input id="studentNameInput" class="start-input" type="text" placeholder="Ví dụ: Trần Văn A" autocomplete="name">
+    </div>
+    <div class="start-actions column">
+      <button class="start-btn" onclick="startExam()">VÀO THI</button>
+      <button class="start-btn secondary" onclick="openRankingBoard()">BẢNG XẾP HẠNG</button>
+    </div>
+    <div class="start-note">Họ tên sẽ được lưu lại trong trình duyệt để phục vụ thống kê kết quả.</div>
+  </div>
+</div>
+
+<audio id="bgMusic" preload="auto"></audio>
+
+<div class="exam-shell">
+  <div class="exam-topbar">
+    <div id="studentBadge" class="exam-user-badge">👤 Học sinh: Chưa nhập</div>
+    <div id="progressBadge" class="exam-progress-badge">📝 Tiến độ: 0/0 câu</div>
+  </div>
+
+  <button class="nav-arrow nav-prev" onclick="prevSlide()" title="Câu trước">❮</button>
+  <button class="nav-arrow nav-next" onclick="nextSlide()" title="Câu sau">❯</button>
+
+  <button id="floatingSubmitBtn" onclick="submitExam()">NỘP BÀI</button>
+
+  <div class="slide-container" id="slide-0"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 1:</span> Giải phương trình $\sin x=- \frac{\sqrt{3}}{2}$.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$x=- \frac{1}{3}\pi + k2 \pi, x=\frac{4}{3}\pi + k2 \pi(k \in \mathbb{Z})$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$x=\frac{4}{3}\pi + k\pi, x=\frac{1}{6}\pi + k2 \pi(k \in \mathbb{Z})$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$x=\frac{1}{6}\pi + k2 \pi, x=- \frac{1}{6}\pi + k2 \pi(k \in \mathbb{Z})$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$x=- \frac{1}{3}\pi + k\pi, x=\frac{4}{3}\pi + k\pi(k \in \mathbb{Z})$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-0">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Giải phương trình $\sin x=- \frac{\sqrt{3}}{2}$. <br><br>A. $x=- \frac{1}{3}\pi + k2 \pi, x=\frac{4}{3}\pi + k2 \pi(k \in \mathbb{Z})$.	   B. $x=\frac{4}{3}\pi + k\pi, x=\frac{1}{6}\pi + k2 \pi(k \in \mathbb{Z})$.<br>    C. $x=\frac{1}{6}\pi + k2 \pi, x=- \frac{1}{6}\pi + k2 \pi(k \in \mathbb{Z})$.	     D. $x=- \frac{1}{3}\pi + k\pi, x=\frac{4}{3}\pi + k\pi(k \in \mathbb{Z})$.<br><br>Lời giải:<br> Chọn A</div></div></div></div><div class="slide-container" id="slide-1"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 2:</span> Cho cấp số nhân $(u_n)$ có ${u_{5}=3}$ và ${u_{6}=2}$. Tìm công bội $q$ cấp số nhân đã cho.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${q=1}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${q=\frac{2}{3}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${q=\frac{3}{2}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${q=-1}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-1">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho cấp số nhân $(u_n)$ có  ${u_{5}=3}$ và ${u_{6}=2}$. Tìm công bội $q$ cấp số nhân đã cho.<br><br>A. ${q=1}$.	   B. ${q=\frac{2}{3}}$.	    C. ${q=\frac{3}{2}}$.	     D. ${q=-1}$.<br><br>Lời giải:<br> Chọn B</div></div></div></div><div class="slide-container" id="slide-2"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 3:</span> Giải bất phương trình $\log_{\frac{7}{2}}(x+2)&lt;4$.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$-2&lt;x&lt;\frac{2369}{16}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$x&gt;\frac{2369}{16}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$x&lt;\frac{2369}{16}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$-2\le x&lt;\frac{2369}{16}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-2">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Giải bất phương trình $\log_{\frac{7}{2}}(x+2)&lt;4$.<br>A. $-2&lt;x&lt;\frac{2369}{16}$.	   B. $x&gt;\frac{2369}{16}$.	    C. $x&lt;\frac{2369}{16}$.	     D. $-2\le x&lt;\frac{2369}{16}$.<br><br>Lời giải:<br> Chọn A <br> Điều kiện xác định: $x+2&gt;0\Leftrightarrow x&gt;-2$.<br><br>$\log_{\frac{7}{2}}(x+2)&lt;4\Leftrightarrow x+2&lt;\frac{7}{2}^{4}=\frac{2401}{16}$.<br><br>Suy ra $x&lt;\frac{2401}{16}-2=\frac{2369}{16}$.<br><br>Kết hợp với điều kiện xác định, ta được $-2&lt;x&lt;\frac{2369}{16}$.</div></div></div></div><div class="slide-container" id="slide-3"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 4:</span> Một xạ thủ bắn lần lượt 2 viên đạn vào một bia. Xác suất trúng đích của viên thứ nhất là ${0,6}$ và của viên thứ hai là ${0,52}$. Biết rằng kết quả của các lần bắn là độc lập với nhau. Tính xác suất của biến cố "Cả hai lần bắn đều trúng đích" (kết quả làm tròn đến hàng phần trăm).</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${0,21}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${0,19}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${0,29}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${0,31}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-3">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một xạ thủ bắn lần lượt 2 viên đạn vào một bia. Xác suất trúng đích của viên thứ nhất là ${0,6}$ và của viên thứ hai là ${0,52}$. Biết rằng kết quả của các lần bắn là độc lập với nhau. Tính xác suất của biến cố "Cả hai lần bắn đều trúng đích" (kết quả làm tròn đến hàng phần trăm).<br><br>A. ${0,21}$.	   B. ${0,19}$.	     C. ${0,29}$.	     D. ${0,31}$.<br><br>Lời giải:<br> Chọn D <br> Gọi ${A}$ là biến cố viên thứ nhất bắn trúng. Ta có: $P(A)=0,6$.<br><br>Gọi ${B}$ là biến cố viên thứ hai bắn trúng. Ta có: $P(B)=0,52$.<br><br>Do ${A}$ và ${B}$ là độc lập nên xác suất để cả hai lần bắn đều trúng đích là:<br><br>$P(AB)=P(A).P(B)=0,6.0,52=0,31$ .</div></div></div></div><div class="slide-container" id="slide-4"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 5:</span> Cho mẫu số liệu ghép nhóm về quãng đường chạy bộ (km) và số ngày chạy bộ như sau:<br><br>Khoảng biến thiên của mẫu số liệu ghép nhóm là</div><div class="img-container"><img class="real-image" src="2026-04-14_21-36-52.png" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">${5,0}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$ {6,0}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$ {2}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$ {7}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-4">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho mẫu số liệu ghép nhóm về quãng đường chạy bộ (km) và số ngày chạy bộ như sau:<br><div class="img-container"><img src="2026-04-14_21-36-52.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br> Khoảng biến thiên của mẫu số liệu ghép nhóm là<br><br>A. ${5,0}$.	   B. $ {6,0}$.	    C. $ {2}$.	     D. $ {7}$.<br><br>Lời giải:<br> Chọn A<br>Khoảng biến thiên của mẫu số liệu ghép nhóm là: $6,5 - 1,5=5,0$</div></div></div></div><div class="slide-container" id="slide-5"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 6:</span> Cho mẫu số liệu ghép nhóm về lương(triệu đồng) và số nhân viên như sau:<br><br>Tính phương sai của mẫu số liệu ghép nhóm trên (kết quả làm tròn đến hàng phần trăm).</div><div class="img-container"><img class="real-image" src="2026-04-14_21-37-02.png" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$ {51,00}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$ {50,83}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${50,00}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$ {5,57}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-5">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho mẫu số liệu ghép nhóm về lương(triệu đồng) và số nhân viên như sau:<br><div class="img-container"><img src="2026-04-14_21-37-02.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br> Tính phương sai của mẫu số liệu ghép nhóm trên (kết quả làm tròn đến hàng phần trăm).<br><br>A. $ {51,00}$.	   B. $ {50,83}$.	    C. ${50,00}$.	     D. $ {5,57}$.<br><br>Lời giải:<br> Chọn C<br>Các giá trị đại diện của mẫu số liệu là: 12,5; 17,5; 22,5; 27,5; 32,5<br><br>Tổng tần số là: $n=48$<br><br>Số trung bình của mẫu số liệu ghép nhóm là:<br><br>$\overline{x}=\dfrac{9.12,5+11.17,5+9.22,5+9.27,5+10.32,5}{ 48}=22,5$.<br><br>Phương sai của mẫu số liệu ghép nhóm là:<br><br>$S^2=\dfrac{1}{48}(9.12,5^2+11.17,5^2+9.22,5^2+9.27,5^2+10.32,5^2)-22,5^2=50,00$.</div></div></div></div><div class="slide-container" id="slide-6"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 7:</span> Biết $F(x)$ là một nguyên hàm của $f(x)$ thỏa mãn $ F(10)=5,F(16)=-2$. Tính $ \int\limits_{10}^{16} {f(x)\mathrm{\,d}x}$.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$ {-7}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$ {3}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$ {7}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$ {-10}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-6">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Biết $F(x)$ là một nguyên hàm của $f(x)$ thỏa mãn $ F(10)=5,F(16)=-2$. Tính $  \int\limits_{10}^{16} {f(x)\mathrm{\,d}x}$.<br><br>A. $ {-7}$.	   B. $ {3}$.	    C. $ {7}$.	     D. $ {-10}$.<br>Lời giải:<br> Chọn A<br>$  \int\limits_{10}^{16} {f(x)\mathrm{\,d}x}=F(16)-F(10)=-2-5=-7$ .</div></div></div></div><div class="slide-container" id="slide-7"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 8:</span> Gọi ${S}$ là diện tích của hình phẳng giới hạn bởi các đường $y=f(x),y=0,x=-4,x=0$. Khẳng định nào sau đây đúng?</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$S=\int \limits_{-4}^{0}|f(x)|\mathrm{\,d}x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$S=\pi\int \limits_{-4}^{0} {[f(x)]^2}\mathrm{\,d}x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$S=\int \limits_{0}^{-4} f(x)\mathrm{\,d}x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$S=\pi\int \limits_{-4}^{0} f(x)\mathrm{\,d}x$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-7">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Gọi ${S}$ là diện tích của hình phẳng giới hạn bởi các đường $y=f(x),y=0,x=-4,x=0$. Khẳng định nào sau đây đúng?<br><br>A. $S=\int \limits_{-4}^{0}|f(x)|\mathrm{\,d}x$.	   B. $S=\pi\int \limits_{-4}^{0} {[f(x)]^2}\mathrm{\,d}x$.	    C. $S=\int \limits_{0}^{-4} f(x)\mathrm{\,d}x$.	     D. $S=\pi\int \limits_{-4}^{0} f(x)\mathrm{\,d}x$.<br><br>Lời giải:<br> Chọn A <br> $S=\int \limits_{-4}^{0}|f(x)|\mathrm{\,d}x$.</div></div></div></div><div class="slide-container" id="slide-8"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 9:</span> Tính thể tích ${V}$ của phần vật thể giới hạn bởi hai mặt phẳng $x=2$ và $x=6$, biết rằng khi cắt vật thể bởi mặt phẳng tùy ý vuông góc với trục ${Ox}$ tại điểm có hoành độ $x$ $(2\le x\le 6)$ thì được thiết diện là một hình vuông có cạnh là $x \sqrt{7 x^{2} - 6}$.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${ \frac{52143}{5}}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${ \frac{52128}{5}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${ 2144}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${ 22815}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-8">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Tính thể tích ${V}$ của phần vật thể giới hạn bởi hai mặt phẳng $x=2$ và $x=6$,  biết rằng khi cắt vật thể bởi mặt phẳng tùy ý vuông góc với trục ${Ox}$ tại điểm có hoành độ $x$ $(2\le x\le 6)$  thì được thiết diện là một hình vuông có cạnh là $x \sqrt{7 x^{2} - 6}$.<br>A. ${ \frac{52143}{5}}$.	   B. ${ \frac{52128}{5}}$.	     C. ${ 2144}$.	     D. ${ 22815}$.<br>Lời giải:<br> Chọn B<br>Thể tích khối tròn xoay xác định bởi: $  \int\limits_{2}^{6} {\left(x \sqrt{7 x^{2} - 6}\right)^2\mathrm{\,d}x}=$${ \frac{52128}{5}}$.</div></div></div></div><div class="slide-container" id="slide-9"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 10:</span> Cho hàm số $y=f(x)$ xác định với mọi $x\ne 0$ và có bảng xét dấu $f'(x)$ như hình vẽ dưới đây. Hàm số nghịch biến trên khoảng nào trong các khoảng sau?</div><div class="img-container"><img class="real-image" src="2026-04-14_21-37-09.png" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$(-\infty;-2)$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$(-\infty;+\infty)$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$(-4; +\infty)$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$(-\infty;4)$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-9">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=f(x)$ xác định với mọi $x\ne 0$ và có bảng xét dấu $f'(x)$ như hình vẽ dưới đây. Hàm số nghịch biến trên khoảng nào trong các khoảng sau?<br><br><div class="img-container"><img src="2026-04-14_21-37-09.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br><br>A. $(-\infty;-2)$.	   B. $(-\infty;+\infty)$.	    C. $(-4; +\infty)$.	     D. $(-\infty;4)$.<br><br>Lời giải:<br> Chọn A <br> Hàm số đã cho nghịch biến trên khoảng $(-\infty;-2)$.</div></div></div></div><div class="slide-container" id="slide-10"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 11:</span> Tìm đường tiệm cận xiên của đồ thị hàm số $y=\dfrac{- 8 x^{2} - 22 x + 16}{- 2 x - 7}$.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$y=6 x - 1$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$y=4 x - 4$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$y=- 2 x - 7$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">$y=4 x - 3$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-10">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Tìm đường tiệm cận xiên của đồ thị hàm số $y=\dfrac{- 8 x^{2} - 22 x + 16}{- 2 x - 7}$.<br><br>A. $y=6 x - 1$.	   B. $y=4 x - 4$.	    C. $y=- 2 x - 7$.	     D. $y=4 x - 3$.<br><br>Lời giải:<br> Chọn D <br> Ta có $y=\dfrac{- 8 x^{2} - 22 x + 16}{- 2 x - 7}=4 x - 3 - \frac{5}{- 2 x - 7}$.<br><br>$\mathop{\lim}\limits_{x \to  + \infty } \left[y -(4 x - 3)\right]=\mathop{\lim}\limits_{x \to  + \infty } - \frac{5}{- 2 x - 7}=0$.<br><br>Đường tiệm cận xiên của đồ thị hàm số là $y=4 x - 3$.</div></div></div></div><div class="slide-container" id="slide-11"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 12:</span> Cho hình hộp ${ABCD.EFGH}$. Các véctơ có điểm đầu và điểm cuối là các đỉnh của hình hộp và bằng véctơ $\overrightarrow{GD}$ là các véctơ nào sau đây</div><div class="img-container"><img class="real-image" src="2026-04-14_21-37-13.png" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$\overrightarrow{EF}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$\overrightarrow{EB}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$\overrightarrow{BE}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">$\overrightarrow{FA}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-11">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hình hộp ${ABCD.EFGH}$. Các véctơ có điểm đầu và điểm cuối là các đỉnh của hình hộp và bằng véctơ $\overrightarrow{GD}$ là các véctơ nào sau đây<br><div class="img-container"><img src="2026-04-14_21-37-13.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br><br>A. $\overrightarrow{EF}$.	   B. $\overrightarrow{EB}$.	     C. $\overrightarrow{BE}$.	     D. $\overrightarrow{FA}$.<br><br>Lời giải:<br> Chọn D <br> $\overrightarrow{FA}$ là khẳng định đúng.</div></div></div></div><div class="slide-container" id="slide-12"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN II (Đúng-Sai)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 1:</span> Hai chiếc khinh khí cầu bay lên từ cùng một địa điểm. Chiếc thứ nhất cách điểm xuất phát ${1,6}$ km về phía nam và ${1}$ km về phía đông, đồng thời cách mặt đất ${0,8}$ km. Chiếc thứ hai nằm cách điểm xuất phát ${1,8}$ km về phía bắc và ${1,9}$ km về phía tây, đồng thời cách mặt đất ${0,3}$ km. Chọn hệ trục ${Oxyz}$ với gốc ${O}$ đặt tại điểm xuất phát của hai khinh khí cầu, mặt phẳng $(Oxy)$ trùng với mặt đất với trục ${Ox}$ hướng về phía nam, trục ${Oy}$ hướng về phía đông và trục ${Oz}$ hướng thẳng đứng lên trời, đơn vị đo lấy theo kilomet. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần mười):</div><div class="tf-container"><div class="tf-row" data-correct="true"><div class="tf-content"><b>a)</b> Toạ độ khinh khí cầu thứ nhất là $(1,6;1;0,8)$.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="true"><div class="tf-content"><b>b)</b> Toạ độ khinh khí cầu thứ hai là $(-1,8;-1,9;0,3)$.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="true"><div class="tf-content"><b>c)</b> Khoảng cách từ điểm xuất phát đến khinh khí cầu thứ nhất bằng ${2,0}$ km.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>d)</b> Khoảng cách hai chiếc khinh khí cầu là ${4,8}$ km.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerTF(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-12">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Hai chiếc khinh khí cầu bay lên từ cùng một địa điểm. Chiếc thứ nhất cách điểm xuất phát ${1,6}$ km về phía nam và ${1}$ km về phía đông, đồng thời cách mặt đất ${0,8}$ km. Chiếc thứ hai nằm cách điểm xuất phát ${1,8}$ km về phía bắc và ${1,9}$ km về phía tây, đồng thời cách mặt đất ${0,3}$ km. Chọn hệ trục ${Oxyz}$ với gốc ${O}$ đặt tại điểm xuất phát của hai khinh khí cầu, mặt phẳng $(Oxy)$ trùng với mặt đất với trục ${Ox}$ hướng về phía nam, trục ${Oy}$ hướng về phía đông và trục ${Oz}$ hướng thẳng đứng lên trời, đơn vị đo lấy theo kilomet. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần mười):<br>a)  Toạ độ khinh khí cầu thứ nhất là $(1,6;1;0,8)$.<br>b)  Toạ độ khinh khí cầu thứ hai là $(-1,8;-1,9;0,3)$.<br>c)  Khoảng cách từ điểm xuất phát đến khinh khí cầu thứ nhất bằng ${2,0}$ km.<br>d) Khoảng cách hai chiếc khinh khí cầu là ${4,8}$ km.<br><br>Lời giải:<br> a-đúng, b-đúng, c-đúng, d-sai.<br><br> a) Khẳng định đã cho là khẳng định đúng.<br><br> Toạ độ khinh khí cầu thứ nhất là $(1,6;1;0,8)$.<br>b) Khẳng định đã cho là khẳng định đúng.<br><br> Toạ độ khinh khí cầu thứ hai là $(-1,8;-1,9;0,3)$.<br>c) Khẳng định đã cho là khẳng định đúng.<br><br> $A(1,6;1;0,8)\Rightarrow OA=\sqrt{1,6^2+1^2+0,8^2}=2,0$.<br>d) Khẳng định đã cho là khẳng định sai.<br><br> Khoảng cách hai chiếc khinh khí cầu là: $AB=4,5$ km</div></div></div></div><div class="slide-container" id="slide-13"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN II (Đúng-Sai)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 2:</span> Bạn Đào phải thực hiện hai thí nghiệm liên tiếp. Thí nghiệm thứ nhất có xác suất thành công là 0,55. Nếu thí nghiệm thứ nhất thành công thì xác suất thành công của thí nghiệm thứ hai là 0,59. Nếu thí nghiệm thứ nhất không thành công thì xác suất thành công của thí nghiệm thứ hai là 0,82. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần trăm):</div><div class="tf-container"><div class="tf-row" data-correct="false"><div class="tf-content"><b>a)</b> Xác suất để thí nghiệm thứ nhất không thành công là 0,55.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>b)</b> Xác suất để thí nghiệm thứ nhất và thí nghiệm thứ hai đều thành công là 0,52.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>c)</b> Xác suất để thí nghiệm thứ hai không thành công là 0,41.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>d)</b> Biết rằng thí nghiệm thứ hai thành công, xác suất để thí nghiệm thứ nhất thành công là 0,57.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerTF(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-13">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Bạn Đào phải thực hiện hai thí nghiệm liên tiếp. Thí nghiệm thứ nhất có xác suất thành công là 0,55. Nếu thí nghiệm thứ nhất thành công thì xác suất thành công của thí nghiệm thứ hai là 0,59. Nếu thí nghiệm thứ nhất không thành công thì xác suất thành công của thí nghiệm thứ hai là 0,82. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần trăm):<br><br>a) Xác suất để thí nghiệm thứ nhất không thành công là 0,55.<br>b) Xác suất để thí nghiệm thứ nhất và thí nghiệm thứ hai đều thành công là 0,52.<br>c) Xác suất để thí nghiệm thứ hai không thành công là 0,41.<br>d) Biết rằng thí nghiệm thứ hai thành công, xác suất để thí nghiệm thứ nhất thành công là 0,57.<br><br>Lời giải:<br> a-sai, b-sai, c-sai, d-sai.<br><br> a) Khẳng định đã cho là khẳng định sai.<br><br> Xác suất để thí nghiệm thứ nhất không thành công là $1-0,55=0,45$.<br>b) Khẳng định đã cho là khẳng định sai.<br><br> Gọi A:"Thí nghiệm thứ nhất thành công", B:"Thí nghiệm thứ hai thành công".<br><br>$P(AB)=0,55.0,59=0,32$.<br>c) Khẳng định đã cho là khẳng định sai.<br><br> $P(\overline{B})=0,55.0,41+0,45.0,18=0,31$.<br>d) Khẳng định đã cho là khẳng định sai.<br><br> $P(A|B)=\dfrac{P(AB)}{P(B)}=\dfrac{0,55.0,59}{0,55.0,59+0,45.0,82}=0,47$.</div></div></div></div><div class="slide-container" id="slide-14"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN II (Đúng-Sai)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 3:</span> Khu vực trung tâm một quảng trường có dạng hình tròn đường kính ${AB}$ bằng ${16}$ m. Người ta trang trí khu vực này bằng hai đường Parabol đối xứng nhau qua ${AB}$, nằm trong hình tròn, đi qua các điểm ${A}$, ${B}$ và có đỉnh ${I}$ cách mép hình tròn ${3}$ m. Phần giới hạn bởi hai parabol được trồng hoa với chi phí 209 nghìn đồng cho 1 mét vuông, phần còn lại được lát gạch hoa với chi phí 559 nghìn đồng cho 1 mét vuông. Gán hệ trục tọa độ như hình vẽ bên (đơn vị trên các trục là mét).<br><br>Xét tính đúng-sai của các khẳng định sau:</div><div class="img-container"><img class="real-image" src="2026-04-14_21-37-19.png" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><div class="tf-container"><div class="tf-row" data-correct="false"><div class="tf-content"><b>a)</b> Với hệ trục như trên ta có $I(0;-5), A(16;0), B(-16,0)$.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>b)</b> Parabol có đỉnh ${I}$ và bề lõm hướng lên có phương trình là $y=\frac{133}{64}x^2-5$.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>c)</b> Diện tích phần trồng hoa giới hạn bởi hai parabol là ${\frac{160}{3}}$.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="true"><div class="tf-content"><b>d)</b> Tổng chi phí để trồng hoa và lát gạch cho khu vực này là 75 triệu (kết quả làm tròn đến hàng đơn vị của triệu).</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerTF(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-14">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Khu vực trung tâm một quảng trường có dạng hình tròn đường kính ${AB}$ bằng ${16}$ m. Người ta trang trí khu vực này bằng hai đường Parabol đối xứng nhau qua ${AB}$, nằm trong hình tròn,  đi qua các điểm ${A}$, ${B}$ và có đỉnh ${I}$ cách mép hình tròn ${3}$ m.  Phần giới hạn bởi hai parabol được trồng hoa với chi phí 209 nghìn đồng cho 1 mét vuông,  phần còn lại được lát gạch hoa với chi phí 559 nghìn đồng cho 1 mét vuông.  Gán hệ trục tọa độ như hình vẽ bên (đơn vị trên các trục là mét).<br><br> Xét tính đúng-sai của các khẳng định sau:<br><div class="img-container"><img src="2026-04-14_21-37-19.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br>a) Với hệ trục như trên ta có $I(0;-5), A(16;0), B(-16,0)$.<br>b) Parabol có đỉnh ${I}$ và  bề lõm hướng lên có phương trình là $y=\frac{133}{64}x^2-5$.<br>c) Diện tích phần trồng hoa giới hạn bởi hai parabol là ${\frac{160}{3}}$.<br>d) Tổng chi phí để trồng hoa và lát gạch cho khu vực này là 75 triệu (kết quả làm tròn đến hàng đơn vị của triệu).<br><br>Lời giải:<br> a-sai, b-sai, c-sai, d-đúng.<br><br> a) Khẳng định đã cho là khẳng định sai.<br><br> Với hệ trục như trên ta có $I(0;-5), A(8;0), B(-8,0)$<br>b) Khẳng định đã cho là khẳng định đúng.<br><br> Phương trình của parabol có đỉnh $I(0;-5)$ và bề lõm hướng lên có dạng $y=ax^2-5$ với $a&gt;0$.<br><br>Parabol qua $A(8;0)$ nên: $a.64-5=0\Rightarrow a=\frac{5}{64}$.<br><br>Phương trình của parabol là: $y=\frac{5}{64}x^2-5$.<br>c) Khẳng định đã cho là khẳng định sai.<br><br> Diện tích phần trồng hoa giới hạn bởi hai parabol là:<br><br>$S_1=2\int \limits_{-8}^{8}|\frac{5}{64}x^2-5|dx=\frac{320}{3}$.<br>d) Khẳng định đã cho là khẳng định đúng.<br><br> Diện tích phần trồng hoa giới hạn bởi hai parabol là:<br><br>$S_1=2\int \limits_{-8}^{8}|\frac{5}{64}x^2-5|dx=\frac{320}{3}$.<br><br>Diện tích phần còn lại để lát gạch là:<br><br>$S_2=\pi.8^2-\frac{320}{3}=64\pi-\frac{320}{3}$.<br><br>Vậy tổng chi phí để làm khu vực trung tâm quảng trường là:<br><br>$\frac{320}{3}.209000+(64\pi-\frac{320}{3}).559000\equiv 75$ (triệu đồng).</div></div></div></div><div class="slide-container" id="slide-15"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN II (Đúng-Sai)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 4:</span> Một quán cà phê đang bán mỗi cốc cà phê với giá 22000 đồng một cốc, mỗi ngày bán trung bình được 110 cốc. Sau khi khảo sát thị trường, người quản lý thấy rằng nếu tăng giá mỗi cốc thêm 2000 đồng thì thì lượng tiêu thụ giảm 10 cốc/ngày. Biết chi phí cho mỗi cốc cà phê là 14000 đồng. Gọi số tiền cần tăng giá mỗi cốc cà phê là ${x}$ (đơn vị: nghìn đồng).<br><br>Xét tính đúng-sai của các khẳng định sau:</div><div class="tf-container"><div class="tf-row" data-correct="true"><div class="tf-content"><b>a)</b> Nếu bán với giá 22000 thì tiền lãi mỗi cốc cà phê là 8000 (đồng).</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="true"><div class="tf-content"><b>b)</b> Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng tiêu thụ giảm đi ${5x}$ cốc ngày.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>c)</b> Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng bán ra mỗi ngày là $110-7x$ cốc.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div><div class="tf-row" data-correct="false"><div class="tf-content"><b>d)</b> Để lợi nhuận thu về cao nhất cần tăng thêm 12000 (đồng) mỗi cốc cà phê.</div><div class="tf-buttons"><div class="btn-tf" onclick="checkTF(this, true)">Đ</div><div class="btn-tf" onclick="checkTF(this, false)">S</div></div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerTF(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-15">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một quán cà phê đang bán mỗi cốc cà phê với giá 22000 đồng một cốc, mỗi ngày bán trung bình được 110 cốc. Sau khi khảo sát thị trường, người quản lý thấy rằng nếu tăng giá mỗi cốc thêm 2000 đồng thì thì lượng tiêu thụ giảm 10 cốc/ngày. Biết chi phí cho mỗi cốc cà phê là 14000 đồng. Gọi số tiền cần tăng giá mỗi cốc cà phê là ${x}$ (đơn vị: nghìn đồng).<br><br> Xét tính đúng-sai của các khẳng định sau:<br><br>a)  Nếu bán với giá 22000 thì tiền lãi mỗi cốc cà phê là 8000 (đồng).<br>b)  Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng tiêu thụ giảm đi ${5x}$ cốc ngày.<br>c) Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng bán ra mỗi ngày là $110-7x$ cốc.<br>d) Để lợi nhuận thu về cao nhất cần tăng thêm 12000 (đồng) mỗi cốc cà phê.<br><br>Lời giải:<br> a-đúng, b-đúng, c-sai, d-sai.<br><br> a) Khẳng định đã cho là khẳng định đúng.<br><br>  Nếu bán với giá 22000 thì tiền lãi mỗi cốc cà phê là: $22000-14000=8000$ (đồng)<br>b) Khẳng định đã cho là khẳng định đúng.<br><br> Vì cứ tăng giá thêm 2 (nghìn đồng) thì quán bán ra giảm 10 cốc nên tăng ${x}$ (nghìn đồng) thì quán bị giảm đi bằng $\dfrac{10x}{2}={5x}$ cốc.<br><br>c) Khẳng định đã cho là khẳng định sai.<br><br> Tăng ${x}$ (nghìn đồng) thì quán bị giảm đi ${5x}$ cốc.<br><br> Do đó tổng số cốc cà phê bán ra mỗi ngày là: $110-5x$ cốc.<br><br>d) Khẳng định đã cho là khẳng định sai.<br><br>  Gọi số tiền cần tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng).<br><br> Vì cứ tăng giá thêm 2 (nghìn đồng) thì quán bán ra giảm 10 cốc nên tăng ${x}$ (nghìn đồng) thì quán bị giảm đi ${5x}$ cốc.<br><br> Do đó tổng số cốc cà phê bán ra mỗi ngày là: $110-5x$ cốc.<br><br> Lúc đầu bán với giá 22 (nghìn đồng), mỗi cốc có lãi 8 (nghìn đồng).<br><br> Sau khi tăng giá, mỗi cốc thu được số lãi là: $8+x$ (nghìn đồng).<br><br> Do đó tổng số lợi nhuận một ngày thu được sau khi tăng giá là:<br><br>$f(x)=(110-5x)(8+x)=- 5 x^{2} + 70 x + 880$.<br><br>$f'(x)=70 - 10 x$.<br><br>$f'(x)=0\Leftrightarrow 70 - 10 x=0\Leftrightarrow x=7$.<br><br>Lập bảng biến thiên ta thấy $f(x)$ đạt giá trị lớn nhất khi $x=7$.<br><br> Vậy cần tăng thêm 7 đồng cho mỗi cốc để được lợi nhuận cao nhất.</div></div></div></div><div class="slide-container" id="slide-16"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 1:</span> Một cơ sở sản xuất khăn mặt đang bán mỗi chiếc khăn với giá 16000 đồng một chiếc và mỗi tháng cơ sở bán được trung bình 1600 chiếc khăn. Cơ sở sản xuất đang có kế hoạch tăng giá bán để có lợi nhận tốt hơn. Sau khi tham khảo thị trường, người quản lý thấy rằng nếu từ mức giá 16000 đồng mà cứ tăng giá thêm 1000 đồng thì mỗi tháng sẽ bán ít hơn 80 chiếc. Biết vốn sản xuất một chiếc khăn không thay đổi là 10000 đồng. Tìm số tiền cần tăng (đơn vị: ngàn đồng) để lợi nhuận là cao nhất.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-16" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 16, 'Nw==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-16" onclick="checkShort(this, 'Nw==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'Nw==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-16">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một cơ sở sản xuất khăn mặt đang bán mỗi chiếc khăn với giá 16000 đồng một chiếc và mỗi tháng cơ sở bán được trung bình 1600 chiếc khăn. Cơ sở sản xuất đang có kế hoạch tăng giá bán để có lợi nhận tốt hơn. Sau khi tham khảo thị trường, người quản lý thấy rằng nếu từ mức giá 16000 đồng mà cứ tăng giá thêm 1000 đồng thì mỗi tháng sẽ bán ít hơn 80 chiếc. Biết vốn sản xuất một chiếc khăn không thay đổi là 10000 đồng. Tìm số tiền cần tăng (đơn vị: ngàn đồng) để lợi nhuận là cao nhất.<br><br>Lời giải:<br>  Gọi số tiền cần tăng giá mỗi chiếc khăn là ${x}$ (nghìn đồng).<br><br> Vì cứ tăng giá thêm 1 (nghìn đồng) thì số khăn bán ra giảm 80 chiếc nên tăng ${x}$ (nghìn đồng) thì số khăn bán ra giảm ${80x}$ chiếc.<br><br> Do đó tổng số khăn bán ra mỗi tháng là: $1600-80x$ chiếc.<br><br> Lúc đầu bán với giá 16 (nghìn đồng), mỗi chiếc khăn có lãi 6 (nghìn đồng).<br><br> Sau khi tăng giá, mỗi chiếc khăn thu được số lãi là: $6+ x$ (nghìn đồng).<br><br> Do đó tổng số lợi nhuận một tháng thu được sau khi tăng giá là:<br><br>$f(x)=(1600-80x)(6+x)=- 80 x^{2} + 1120 x + 9600$.<br><br>$f'(x)=1120 - 160 x$.<br><br>$f'(x)=0\Leftrightarrow 1120 - 160 x=0\Leftrightarrow x=7$.<br><br>Lập bảng biến thiên ta thấy $f(x)$ đạt giá trị lớn nhất khi $x=7$.<br><br> Vậy cần tăng thêm 7 đồng cho mỗi chiếc khăn để được lợi nhuận cao nhất. <br>Đáp án: 7</div></div></div></div><div class="slide-container" id="slide-17"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 2:</span> Tại một nhà máy, gọi $C(x)$ là tổng chi phí (tính theo triệu đồng) để sản xuất $x$ tấn sản phẩm Y trong một tháng. Khi đó, đạo hàm $C'(x)$, gọi là chi phí cận biên, cho biết tốc độ tăng tổng chi phí theo lượng sản phẩm được sản xuất. Giả sử chi phí cận biên (tính theo triệu đồng trên tấn) của nhà máy được ước lượng bởi công thức $C^{\prime}(x)=12-0,19x+0,00055x^2$ với $0 \leq x \leq 100$.<br><br>Biết rằng $C(0)=36$ triệu đồng, gọi là chi phí cố định. Tính tổng chi phí khi nhà máy sản xuất ${92}$ tấn sản phẩm Y trong tháng (kết quả làm tròn đến hàng đơn vị).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-17" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 17, 'NDc5')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-17" onclick="checkShort(this, 'NDc5')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NDc5')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-17">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Tại một nhà máy, gọi $C(x)$ là tổng chi phí (tính theo triệu đồng) để sản xuất $x$ tấn sản phẩm Y trong một tháng. Khi đó, đạo hàm $C'(x)$, gọi là chi phí cận biên, cho biết tốc độ tăng tổng chi phí theo lượng sản phẩm được sản xuất. Giả sử chi phí cận biên (tính theo triệu đồng trên tấn) của nhà máy được ước lượng bởi công thức $C^{\prime}(x)=12-0,19x+0,00055x^2$ với  $0 \leq x \leq 100$.<br><br>Biết rằng $C(0)=36$ triệu đồng, gọi là chi phí cố định. Tính tổng chi phí khi nhà máy sản xuất ${92}$ tấn sản phẩm Y trong tháng (kết quả làm tròn đến hàng đơn vị).<br>Lời giải:<br> $C(92)-C(0)=\int \limits_{0}^{92}C^{\prime}(x)\mathrm{\,d}x=\int \limits_{0}^{92}(12-0,19x+0,00055x^2)\mathrm{\,d}x$<br><br>$=442,68$.<br><br>Suy ra: $C(92)=36+442,68=479$. <br>Đáp án: 479</div></div></div></div><div class="slide-container" id="slide-18"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 3:</span> Cho hai biến cố ${A}$ và ${B}$ có $P(A)=0,48, P(B)=0,61, P(AB)= 0,44$. Tính xác suất $P(\overline{A}|B)$ (kết quả làm tròn đến hàng phần trăm).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-18" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 18, 'MCwyOA==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-18" onclick="checkShort(this, 'MCwyOA==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MCwyOA==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-18">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hai biến cố ${A}$ và ${B}$ có $P(A)=0,48, P(B)=0,61, P(AB)= 0,44$. Tính xác suất $P(\overline{A}|B)$ (kết quả làm tròn đến hàng phần trăm).<br><br>Lời giải:<br> Ta có $P(A|B) = \dfrac{P(AB)}{P(B) } = \dfrac{0,44 }{0,61}=0,72$.<br><br>$P(\overline{A}|B)=1-P(A|B)=1-0,72=0,28$. <br>Đáp án: 0,28</div></div></div></div><div class="slide-container" id="slide-19"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 4:</span> Cho hình hộp chữ nhật ${ABCD.A'B'C'D'}$ có đáy là hình vuông cạnh bằng ${1}$, $AA'=3$. Tính khoảng cách giữa hai đường thẳng ${BD}$ và ${CD'}$ (kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-19" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 19, 'MCw3')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-19" onclick="checkShort(this, 'MCw3')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MCw3')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-19">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hình hộp chữ nhật ${ABCD.A'B'C'D'}$ có đáy là hình vuông cạnh bằng ${1}$, $AA'=3$. Tính khoảng cách giữa hai đường thẳng ${BD}$ và ${CD'}$ (kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> <div class="img-container"><img src="2026-04-14_21-37-27.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br>Chọn hệ trục tọa độ ${Axyz}$ sao cho ${B}$ thuộc tia ${Ax}$, ${D}$ thuộc tia ${Ay}$, ${A'}$ thuộc tia ${Az}$.<br><br> $A(0;0;0), B(1;0;0), C(1;1;0), D(0;1;0), D'(0;1;3)$.<br><br> $\overrightarrow{BD}=(-1,1,0), \overrightarrow{CD'}=(-1,0,3)$.<br><br> $\overrightarrow{BC}=(0,1,0)$.<br><br>$d(BD,CD')=\dfrac{|[\overrightarrow{BD},\overrightarrow{CD'}].\overrightarrow{BC}|}{|[\overrightarrow{BD},\overrightarrow{CD'}]|}=0,7$. <br>Đáp án: 0,7</div></div></div></div><div class="slide-container" id="slide-20"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 5:</span> Một máy phát tín hiệu ${P}$ được đặt cố định ở một địa điểm và ta có thể nhận được tín hiệu của máy phát này trong phạm vi của một mặt cầu với bán kính ${R}$ của nó. Một người cầm máy dò tín hiệu ${A}$ chuyển động trên đường thẳng $d$. Nếu chọn điểm đặt máy phát tín hiệu ${P}$ là gốc tọa độ ${O}$ của hệ trục tọa độ ${Oxyz}$ thì máy dò ${A}$ di chuyển theo đường thẳng có phương trình $\begin{cases}<br>x=-1+3 t\\<br>y=5- 3 t\\<br>z=-1+2 t<br>\end{cases}$ trong đó ${t}$ (h) là thời gian chuyển động. Mặt cầu giới hạn phạm vi nhận tín hiệu của máy dò ${A}$ tại thời điểm nó gần máy phát tín hiệu ${P}$ nhất có tâm $I(a;b;c)$. Tính $P=a+b+c$ (kết quả làm tròn đến hàng phần mười).</div><div class="img-container"><img class="real-image" src="2026-04-14_21-37-31.png" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-20" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 20, 'NCw4')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-20" onclick="checkShort(this, 'NCw4')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NCw4')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-20">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một máy phát tín hiệu ${P}$ được đặt cố định ở một địa điểm và ta có thể nhận được tín hiệu của máy phát này trong phạm vi của một mặt cầu với bán kính ${R}$ của nó. Một người cầm máy dò tín hiệu ${A}$ chuyển động trên đường thẳng $d$. Nếu chọn điểm đặt máy phát tín hiệu ${P}$ là gốc tọa độ ${O}$ của hệ trục tọa độ ${Oxyz}$ thì máy dò ${A}$ di chuyển theo đường thẳng có phương trình $\begin{cases}<br>x=-1+3 t\\<br>y=5- 3 t\\<br>z=-1+2 t<br>\end{cases}$ trong đó ${t}$ (h) là thời gian chuyển động. Mặt cầu giới hạn phạm vi nhận tín hiệu của máy dò ${A}$ tại thời điểm nó gần máy phát tín hiệu ${P}$ nhất có tâm $I(a;b;c)$. Tính $P=a+b+c$ (kết quả làm tròn đến hàng phần mười).<br><div class="img-container"><img src="2026-04-14_21-37-31.png" class="real-image" width="300" alt="Hình minh họa" onclick="window.open(this.src, '_blank')"></div><br><br>Lời giải:<br> Vị trí của máy dò tại thời điểm $t$ là: $A(-1+3 t;5- 3 t;-1+2 t).$<br><br>$OA^2=(3 t - 1)^2+(5 - 3 t)^2+(2 t - 1)^2=22 t^{2} - 40 t + 27$.<br><br>${OA}$ đạt giá trị nhỏ nhất khi:<br><br>$t_0=-\dfrac{b}{2a}=\frac{10}{11}.$<br><br>Khi đó tâm mặt cầu tại thời điểm gần nhất là:<br><br>$I\left(\frac{19}{11};\frac{25}{11};\frac{9}{11}\right).$<br><br>$a+b+c=4,8.$ <br>Đáp án: 4,8</div></div></div></div><div class="slide-container" id="slide-21"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 6:</span> Một chất điểm ${A}$ xuất phát từ ${O}$, chuyển động thẳng với vận tốc biến thiên theo thời gian bởi quy luật $v_A(t)=\dfrac{1}{240}t^2+\dfrac{5}{6}t\, (\mathrm{m/s})$, trong đó $t$ (giây) là khoảng thời gian tính từ lúc ${A}$ bắt đầu chuyển động. Từ trạng thái nghỉ, một chất điểm ${B}$ cũng xuất phát từ ${O}$, chuyển động thẳng cùng hướng với ${A}$ nhưng chậm hơn 6 giây so với ${A}$ và có gia tốc không đổi bằng $a\,(\mathrm{m/s^2})$ (với $a$ là hằng số). Sau khi ${B}$ xuất phát được 12 giây thì đuổi kịp ${A}$. Vận tốc của ${B}$ tại thời điểm đuổi kịp $A$ bằng bao nhiêu (m/s) (kết quả làm tròn đến hàng phần mười)?</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-21" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 21, 'MjMsOQ==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-21" onclick="checkShort(this, 'MjMsOQ==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MjMsOQ==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-21">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một chất điểm ${A}$ xuất phát từ ${O}$, chuyển động thẳng với vận tốc biến thiên theo thời gian bởi quy luật $v_A(t)=\dfrac{1}{240}t^2+\dfrac{5}{6}t\, (\mathrm{m/s})$, trong đó $t$ (giây) là khoảng thời gian tính từ lúc ${A}$ bắt đầu chuyển động. Từ trạng thái nghỉ, một chất điểm ${B}$ cũng xuất phát từ ${O}$, chuyển động thẳng cùng hướng với ${A}$ nhưng chậm hơn 6 giây so với ${A}$ và có gia tốc không đổi bằng $a\,(\mathrm{m/s^2})$ (với $a$ là hằng số). Sau khi ${B}$ xuất phát được 12 giây thì đuổi kịp ${A}$. Vận tốc của ${B}$ tại thời điểm đuổi kịp $A$ bằng bao nhiêu (m/s) (kết quả làm tròn đến hàng phần mười)?<br><br>Lời giải:<br> Gọi $t$ (giây) là thời gian tính từ lúc A xuất phát. Khi B đuổi kịp A thì $t=18$ (vì $B$ xuất phát chậm hơn 6 giây và chạy 12 giây).<br><br>Quãng đường A đi được đến thời điểm $t=18$ là:<br><br>$s_A=\int_0^{18}\left(\dfrac{1}{240}t^2+\dfrac{5}{6}t\right)dt=\frac{1431}{10}.$<br><br>Chất điểm B xuất phát từ nghỉ và nhanh dần đều với gia tốc $a$ nên sau 12 giây, quãng đường B đi được là:<br><br>$s_B=\dfrac{1}{2}a\,12^2.$<br><br>Vì $B$ đuổi kịp A nên $s_A=s_B$:<br><br>$\frac{1431}{10}=\dfrac{1}{2}a\,12^2\Rightarrow a=\dfrac{2s_A}{12^2}=\dfrac{159}{80}.$<br><br>Vận tốc của B tại thời điểm đuổi kịp (sau 12 giây kể từ lúc B xuất phát) là:<br><br>$v_B=a\,12=23,9\,\mathrm{(m/s)}.$ <br>Đáp án: 23,9</div></div></div></div>
+</div>
+
+<div id="resultOverlay" class="result-overlay">
+  <div class="result-card">
+    <div class="result-head">
+      <div>
+        <div class="result-title">KẾT QUẢ BÀI LÀM</div>
+        <div id="resultStudentLine" style="margin-top:6px;color:#49627d;font-size:17px;font-weight:700"></div>
+      </div>
+    </div>
+    <div id="resultSummary" class="result-summary"></div>
+    <div style="overflow:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Loại</th>
+            <th>Nội dung trả lời</th>
+            <th>Đáp án đúng</th>
+            <th>Kết quả</th>
+            <th>Điểm</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn gray" onclick="returnToHome()">VỀ TRANG CHỦ</button>
+      <button class="result-btn gray" onclick="closeResultOverlay()">Đóng</button>
+      <button class="result-btn primary" onclick="window.print()">In kết quả</button>
+    </div>
+  </div>
+</div>
+
+<div id="rankingOverlay" class="ranking-overlay">
+  <div class="ranking-card">
+    <div class="ranking-head">
+      <div>
+        <div class="ranking-title">BẢNG XẾP HẠNG</div>
+        <div class="ranking-note" id="rankingSourceNote">Nguồn dữ liệu: chưa chọn file lưu kết quả.</div>
+      </div>
+    </div>
+    <div style="overflow:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Học sinh</th>
+            <th>Tổng điểm</th>
+            <th>Lần nộp</th>
+            <th>Thời điểm</th>
+          </tr>
+        </thead>
+        <tbody id="rankingTableBody"></tbody>
+      </table>
+    </div>
+    <div id="rankingEmpty" class="ranking-empty" style="display:none">Chưa có dữ liệu xếp hạng.</div>
+    <div class="result-actions">
+      <button class="result-btn gray" onclick="closeRankingOverlay()">Đóng</button>
+      <button class="result-btn gray" onclick="selectScoreFile()">Chọn file kết quả</button>
+      <button class="result-btn primary" onclick="createScoreFile()">Tạo file kết quả mới</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSlide = 0, slides = [], timerInterval = null, examStarted = false, examSubmitted = false;
+let audioCtx = null;
+const SCORE_FILE_NAME = 'Bang_xep_hang_imath.json';
+let scoreFileHandle = null;
+const MUSIC_FILES = ["music_1.mp3", "music_2.mp3", "music_3.mp3"];
+let bgMusic = null;
+let currentMusicIndex = -1;
+let musicEnabled = true;
+
+function getAudioCtx(){ if(!audioCtx){ const Ctx = window.AudioContext || window.webkitAudioContext; if(Ctx) audioCtx = new Ctx(); } return audioCtx; }
+function playSound(type){
+  const ctx = getAudioCtx(); if(!ctx) return; if(ctx.state === 'suspended') ctx.resume();
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
+  osc.connect(gain); gain.connect(ctx.destination);
+  if(type === 'correct'){ osc.type='sine'; osc.frequency.setValueAtTime(800,now); osc.frequency.exponentialRampToValueAtTime(1200,now+.1); gain.gain.setValueAtTime(.35,now); gain.gain.exponentialRampToValueAtTime(.01,now+.25); }
+  else if(type === 'wrong'){ osc.type='sawtooth'; osc.frequency.setValueAtTime(180,now); osc.frequency.exponentialRampToValueAtTime(110,now+.18); gain.gain.setValueAtTime(.28,now); gain.gain.exponentialRampToValueAtTime(.01,now+.25); }
+  else { osc.type='square'; osc.frequency.setValueAtTime(420,now); gain.gain.setValueAtTime(.25,now); gain.gain.exponentialRampToValueAtTime(.01,now+.4); }
+  osc.start(now); osc.stop(now+.4);
+}
+
+function setupBackgroundMusic(){
+  bgMusic = document.getElementById('bgMusic');
+  if(!bgMusic) return;
+  bgMusic.volume = 0.35;
+  bgMusic.addEventListener('ended', ()=>{
+    if(examStarted && !examSubmitted && musicEnabled){
+      playRandomBackgroundMusic();
+    }
+  });
+  bgMusic.addEventListener('error', ()=>{
+    console.log('Không phát được file nhạc:', bgMusic?.src || '');
+    if(examStarted && !examSubmitted && musicEnabled){
+      playRandomBackgroundMusic(true);
+    }
+  });
+}
+function stopBackgroundMusic(){
+  if(!bgMusic) return;
+  try{ bgMusic.pause(); }catch(e){}
+  try{ bgMusic.currentTime = 0; }catch(e){}
+}
+function playRandomBackgroundMusic(forceDifferent=false){
+  if(!musicEnabled) return;
+  if(!bgMusic) setupBackgroundMusic();
+  if(!bgMusic) return;
+  const files = Array.isArray(MUSIC_FILES) ? MUSIC_FILES.filter(Boolean) : [];
+  if(!files.length) return;
+  let idx = Math.floor(Math.random() * files.length);
+  if(forceDifferent && files.length > 1 && idx === currentMusicIndex){
+    idx = (idx + 1 + Math.floor(Math.random() * (files.length - 1))) % files.length;
+  }
+  currentMusicIndex = idx;
+  const chosen = files[idx];
+  bgMusic.src = encodeURI(chosen);
+  bgMusic.load();
+  const p = bgMusic.play();
+  if(p && typeof p.then === 'function'){
+    p.catch(err => console.log('Trình duyệt chặn phát nhạc hoặc không tìm thấy file:', chosen, err));
+  }
+}
+
+function normalizeAnswer(v){ return String(v ?? '').trim().toLowerCase().replace(/\s+/g,'').replace(/,/g,'.'); }
+function decodeB64(b64){ try{return decodeURIComponent(escape(atob(b64 || '')));}catch(e){return '';}}
+function escapeHtml(str){ return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+function getExamId(){
+  const title = document.title || 'Game';
+  return title.replace(/\.html?$/i,'').trim() || 'Game';
+}
+function getLocalRankingKey(){ return 'imath_ranking_' + getExamId(); }
+function safeJsonParse(raw, fallback){ try{ return JSON.parse(raw); }catch(e){ return fallback; } }
+function normalizeRankingRecords(records){
+  if(!Array.isArray(records)) return [];
+  return records.map((r, idx) => ({
+    student: String(r?.student || 'Chưa rõ').trim() || 'Chưa rõ',
+    totalScore: Number(r?.totalScore || 0),
+    submittedAt: String(r?.submittedAt || ''),
+    examId: String(r?.examId || getExamId()),
+    attemptId: String(r?.attemptId || `${Date.now()}_${idx}`),
+    details: Array.isArray(r?.details) ? r.details : []
+  }));
+}
+function compareRanking(a,b){
+  if((b.totalScore||0) !== (a.totalScore||0)) return (b.totalScore||0) - (a.totalScore||0);
+  const ta = Date.parse(a.submittedAt) || 0, tb = Date.parse(b.submittedAt) || 0;
+  return ta - tb;
+}
+function getStoredRankingLocal(){ return normalizeRankingRecords(safeJsonParse(localStorage.getItem(getLocalRankingKey()) || '[]', [])); }
+function setStoredRankingLocal(records){ localStorage.setItem(getLocalRankingKey(), JSON.stringify(normalizeRankingRecords(records))); }
+
+async function readScoreRecordsFromHandle(){
+  if(!scoreFileHandle) return null;
+  const file = await scoreFileHandle.getFile();
+  const txt = await file.text();
+  return normalizeRankingRecords(safeJsonParse(txt || '[]', []));
+}
+async function writeScoreRecordsToHandle(records){
+  if(!scoreFileHandle) return false;
+  const writable = await scoreFileHandle.createWritable();
+  await writable.write(JSON.stringify(normalizeRankingRecords(records), null, 2));
+  await writable.close();
+  return true;
+}
+async function ensureHandlePermission(mode='readwrite'){
+  if(!scoreFileHandle) return false;
+  if((await scoreFileHandle.queryPermission({mode})) === 'granted') return true;
+  return (await scoreFileHandle.requestPermission({mode})) === 'granted';
+}
+async function selectScoreFile(){
+  if(!window.showOpenFilePicker){
+    alert('Trình duyệt này không hỗ trợ chọn file kết quả. Hệ thống sẽ dùng bộ nhớ trình duyệt trên máy này.');
+    return false;
+  }
+  try{
+    const [handle] = await window.showOpenFilePicker({
+      multiple:false,
+      suggestedName:SCORE_FILE_NAME,
+      types:[{description:'JSON files', accept:{'application/json':['.json']}}]
+    });
+    scoreFileHandle = handle;
+    await ensureHandlePermission('readwrite');
+    const records = await readScoreRecordsFromHandle();
+    if(records === null){
+      await writeScoreRecordsToHandle([]);
+    }
+    updateRankingSourceNote();
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+async function createScoreFile(){
+  if(!window.showSaveFilePicker){
+    alert('Trình duyệt này không hỗ trợ tạo file kết quả trực tiếp. Hệ thống sẽ dùng bộ nhớ trình duyệt trên máy này.');
+    return false;
+  }
+  try{
+    scoreFileHandle = await window.showSaveFilePicker({
+      suggestedName:SCORE_FILE_NAME,
+      types:[{description:'JSON files', accept:{'application/json':['.json']}}]
+    });
+    await ensureHandlePermission('readwrite');
+    await writeScoreRecordsToHandle([]);
+    updateRankingSourceNote();
+    alert('Đã tạo file kết quả. Thầy/cô nên lưu file này cùng thư mục chứa Game.html.');
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+async function loadRankingRecords(){
+  if(scoreFileHandle && await ensureHandlePermission('readwrite')){
+    try{
+      const fileRecords = await readScoreRecordsFromHandle();
+      if(fileRecords) return fileRecords.filter(r => (r.examId || getExamId()) === getExamId());
+    }catch(err){}
+  }
+  return getStoredRankingLocal();
+}
+async function saveRankingRecord(record){
+  const localRecords = getStoredRankingLocal();
+  localRecords.push(record);
+  setStoredRankingLocal(localRecords);
+  if(scoreFileHandle && await ensureHandlePermission('readwrite')){
+    try{
+      const fileRecords = await readScoreRecordsFromHandle() || [];
+      fileRecords.push(record);
+      await writeScoreRecordsToHandle(fileRecords);
+    }catch(err){
+      console.warn('Không ghi được file kết quả:', err);
+    }
+  }
+}
+function updateRankingSourceNote(){
+  const el = document.getElementById('rankingSourceNote');
+  if(!el) return;
+  if(scoreFileHandle){
+    el.textContent = 'Nguồn dữ liệu: file ' + (scoreFileHandle.name || SCORE_FILE_NAME) + '.';
+  }else{
+    el.textContent = 'Nguồn dữ liệu: bộ nhớ trình duyệt trên máy này. Muốn lưu chung thư mục Game.html, hãy bấm “Tạo file kết quả mới” hoặc “Chọn file kết quả”.';
+  }
+}
+function formatDateTimeDisplay(v){
+  if(!v) return '';
+  const d = new Date(v);
+  if(isNaN(d.getTime())) return String(v);
+  return d.toLocaleString('vi-VN');
+}
+function buildRankingTable(records){
+  const body = document.getElementById('rankingTableBody');
+  const empty = document.getElementById('rankingEmpty');
+  if(!body || !empty) return;
+  const sorted = [...records].sort(compareRanking);
+  if(!sorted.length){
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  body.innerHTML = sorted.map((r, idx) => {
+    const rank = idx + 1;
+    const rankCls = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+    return `<tr>
+      <td><span class="rank-badge ${rankCls}">${rank}</span></td>
+      <td>${escapeHtml(r.student || 'Chưa rõ')}</td>
+      <td><b>${formatScore(Number(r.totalScore || 0))}</b></td>
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(formatDateTimeDisplay(r.submittedAt))}</td>
+    </tr>`;
+  }).join('');
+}
+async function openRankingBoard(){
+  updateRankingSourceNote();
+  const records = await loadRankingRecords();
+  buildRankingTable(records);
+  document.getElementById('rankingOverlay').classList.add('show');
+}
+function closeRankingOverlay(){ document.getElementById('rankingOverlay').classList.remove('show'); }
+
+function startExam(){
+  const inp = document.getElementById('studentNameInput');
+  const name = (inp.value || '').trim();
+  if(!name){ inp.focus(); inp.style.borderColor = '#ef4444'; return; }
+  localStorage.setItem('imath_student_name', name);
+  document.getElementById('studentBadge').textContent = '👤 Học sinh: ' + name;
+  document.body.classList.remove('before-start');
+  document.getElementById('startScreen').style.display = 'none';
+  examStarted = true;
+  setupBackgroundMusic();
+  playRandomBackgroundMusic();
+  renderSlide(0);
+  updateProgress();
+}
+
+function renderSlide(i){
+  const all = document.querySelectorAll('.slide-container');
+  if(!all.length) return;
+  currentSlide = Math.max(0, Math.min(i, all.length - 1));
+  all.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+  all.forEach((s, idx) => { const c = s.querySelector('.slide-counter'); if(c) c.textContent = `Câu ${idx + 1} / ${all.length}`; });
+  updateProgress();
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([all[currentSlide]]).catch(()=>{});
+}
+function nextSlide(){ if(!examStarted) return; renderSlide(currentSlide + 1); }
+function prevSlide(){ if(!examStarted) return; renderSlide(currentSlide - 1); }
+function changeFontSize(delta){
+  const root = document.documentElement; const styles = getComputedStyle(root);
+  const base = parseFloat(styles.getPropertyValue('--base-size')) || 32;
+  const opt = parseFloat(styles.getPropertyValue('--opt-size')) || 28;
+  root.style.setProperty('--base-size', Math.max(16, base + delta) + 'px');
+  root.style.setProperty('--opt-size', Math.max(14, opt + delta) + 'px');
+}
+function startTimer(el){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); return; }
+  let timeLeft = parseInt(el.getAttribute('data-time') || '60', 10);
+  el.classList.add('running');
+  timerInterval = setInterval(()=>{
+    timeLeft -= 1;
+    if(timeLeft < 0){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); el.textContent = '⏰ Hết giờ'; playSound('timeup'); return; }
+    const mm = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+    const ss = String(timeLeft % 60).padStart(2,'0');
+    el.textContent = `⏳ ${mm}:${ss}`;
+    el.setAttribute('data-time', String(timeLeft));
+  }, 1000);
+}
+function editTimer(el){
+  const raw = prompt('Nhập số phút cho bộ đếm giờ:', '1');
+  if(raw === null) return;
+  const minutes = Math.max(1, parseInt(raw, 10) || 1); const seconds = minutes * 60;
+  el.setAttribute('data-time', String(seconds));
+  el.textContent = `⏳ Bắt đầu (${String(minutes).padStart(2,'0')}:00)`;
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); }
+}
+function showFeedback(ok, slide){
+  let pop = slide.querySelector('.feedback-popup');
+  if(!pop){ pop = document.createElement('div'); pop.className = 'feedback-popup'; pop.innerHTML = '<div class="emoji"></div><div class="message"></div>'; slide.appendChild(pop); }
+  pop.className = 'feedback-popup ' + (ok ? 'correct' : 'wrong');
+  pop.querySelector('.emoji').textContent = ok ? '🎉' : '❌';
+  pop.querySelector('.message').textContent = ok ? 'Đã lưu lựa chọn' : 'Đã lưu lựa chọn';
+  requestAnimationFrame(()=>pop.classList.add('pop')); setTimeout(()=>pop.classList.remove('pop'), 650);
+}
+function checkChoice(btn, isCorrect){
+  const slide = btn.closest('.slide-container'); if(!slide || examSubmitted) return;
+  slide.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-answer'));
+  btn.classList.add('selected-answer');
+  slide.dataset.answered = 'true';
+  showFeedback(true, slide);
+  updateProgress();
+}
+function revealAnswerMC(btn){
+  const slide = btn.closest('.slide-container');
+  const corr = slide.querySelector('.btn-option[data-correct="true"]');
+  if(corr) corr.classList.add('correct');
+  const selected = slide.querySelector('.btn-option.selected-answer');
+  if(selected && selected !== corr) selected.classList.add('wrong');
+}
+function checkTF(btn, userChoice){
+  const row = btn.closest('.tf-row'); const slide = btn.closest('.slide-container'); if(!row || examSubmitted) return;
+  row.querySelectorAll('.btn-tf').forEach(b => b.classList.remove('selected-answer','user-correct','user-wrong'));
+  btn.classList.add('selected-answer');
+  row.dataset.userChoice = String(userChoice);
+  const allRows = slide.querySelectorAll('.tf-row');
+  const done = Array.from(allRows).every(r => ['true','false'].includes(r.dataset.userChoice));
+  if(done) slide.dataset.answered = 'true';
+  showFeedback(true, slide); updateProgress();
+}
+function revealAnswerTF(btn){
+  const slide = btn.closest('.slide-container');
+  slide.querySelectorAll('.tf-row').forEach(row => {
+    const isTrue = row.getAttribute('data-correct') === 'true';
+    row.querySelectorAll('.btn-tf').forEach(b => {
+      if(b.innerText==='Đ' && isTrue) b.classList.add('reveal-true');
+      if(b.innerText==='S' && !isTrue) b.classList.add('reveal-false');
+    });
+    const selected = row.querySelector('.btn-tf.selected-answer');
+    if(selected){
+      const chosen = selected.innerText.trim() === 'Đ';
+      selected.classList.add(chosen === isTrue ? 'user-correct' : 'user-wrong');
+    }
+  });
+}
+function checkShort(btn, b64){
+  const slide = btn.closest('.slide-container'); const inp = slide.querySelector('input'); if(!inp || examSubmitted) return;
+  slide.dataset.answered = normalizeAnswer(inp.value) ? 'true' : 'false';
+  showFeedback(true, slide); updateProgress();
+}
+function revealShort(btn, b64){
+  const slide = btn.closest('.slide-container'); const input = slide.querySelector('input');
+  if(input) input.value = decodeB64(b64);
+}
+function toggleExpl(btn){ const box = btn.closest('.slide-container').querySelector('.explanation-box'); box.style.display = box.style.display==='block' ? 'none' : 'block'; }
+function handleEnter(e, id, b64){ if (e.key === 'Enter') checkShort(document.getElementById('btn-chk-'+id), b64); }
+function initSlides(data){ slides = Array.isArray(data) ? data : []; renderSlide(0); updateProgress(); }
+function initImageZoom(){ document.querySelectorAll('.real-image').forEach(img => img.addEventListener('wheel', function(e){ e.preventDefault(); let h = img.clientHeight; let delta = e.deltaY < 0 ? 40 : -40; let nh = h + delta; if(nh >= 150 && nh <= 1200){ img.style.maxHeight='none'; img.style.height = nh + 'px'; img.style.width='auto'; } })); }
+function updateProgress(){
+  const total = slides.length; let answered = 0;
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    const type = slides[idx]?.type;
+    let ok = false;
+    if(type === 'mc') ok = !!slide.querySelector('.btn-option.selected-answer');
+    else if(type === 'tf') ok = Array.from(slide.querySelectorAll('.tf-row')).every(r => ['true','false'].includes(r.dataset.userChoice));
+    else if(type === 'short') ok = !!normalizeAnswer(slide.querySelector('input')?.value || '');
+    if(ok) answered += 1;
+  });
+  const el = document.getElementById('progressBadge'); if(el) el.textContent = `📝 Tiến độ: ${answered}/${total} câu`;
+}
+function getMcUserAnswer(slide){ const sel = slide.querySelector('.btn-option.selected-answer'); return sel ? (sel.querySelector('.opt-badge')?.textContent || '').trim() : 'Chưa trả lời'; }
+function getMcCorrectAnswer(slide){ const corr = slide.querySelector('.btn-option[data-correct="true"]'); return corr ? (corr.querySelector('.opt-badge')?.textContent || '').trim() : ''; }
+function getTfUserAnswer(slide){ return Array.from(slide.querySelectorAll('.tf-row')).map((row, i) => `${String.fromCharCode(97+i)}) ${row.dataset.userChoice === 'true' ? 'Đ' : row.dataset.userChoice === 'false' ? 'S' : '?'}`).join(' | '); }
+function getTfCorrectAnswer(slide){ return Array.from(slide.querySelectorAll('.tf-row')).map((row, i) => `${String.fromCharCode(97+i)}) ${row.dataset.correct === 'true' ? 'Đ' : 'S'}`).join(' | '); }
+function scoreTf(slide){ let score = 0; slide.querySelectorAll('.tf-row').forEach(row => { const chosen = row.dataset.userChoice; const correct = row.dataset.correct; const selected = row.querySelector('.btn-tf.selected-answer'); if(selected){ const ok = chosen === correct; selected.classList.add(ok ? 'user-correct' : 'user-wrong'); if(ok) score += 0.25; } }); return score; }
+function formatScore(num){ return (Math.round(num * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ','); }
+function submitExam(){
+  if(!examStarted || examSubmitted) return;
+  const total = slides.length;
+  const answered = document.getElementById('progressBadge')?.textContent || '';
+  const sure = confirm(`Bạn có chắc muốn nộp bài không?\n${answered}`);
+  if(!sure) return;
+  examSubmitted = true; document.body.classList.remove('before-submit'); document.body.classList.add('after-submit');
+  let totalScore = 0, details = [];
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    const meta = slides[idx] || {}; let score = 0, userAns = 'Chưa trả lời', correctAns = '', result = false, typeLabel = '';
+    if(meta.type === 'mc'){
+      typeLabel = 'Trắc nghiệm'; userAns = getMcUserAnswer(slide); correctAns = getMcCorrectAnswer(slide);
+      const sel = slide.querySelector('.btn-option.selected-answer'); const corr = slide.querySelector('.btn-option[data-correct="true"]');
+      if(corr) corr.classList.add('correct'); if(sel && sel !== corr) sel.classList.add('wrong');
+      result = !!sel && !!corr && sel === corr; score = result ? 1 : 0;
+    }else if(meta.type === 'tf'){
+      typeLabel = 'Đúng-Sai'; userAns = getTfUserAnswer(slide); correctAns = getTfCorrectAnswer(slide);
+      score = scoreTf(slide); result = Math.abs(score - 1) < 1e-9;
+    }else{
+      typeLabel = 'Trả lời ngắn';
+      const input = slide.querySelector('input'); const user = normalizeAnswer(input?.value || ''); const corr = normalizeAnswer(meta.correct_answer || '');
+      userAns = (input?.value || '').trim() || 'Chưa trả lời'; correctAns = meta.correct_answer || '';
+      result = !!corr && user === corr; score = result ? 1 : 0;
+      if(input){ input.style.borderColor = result ? '#22c55e' : '#ef4444'; if(!result && meta.correct_answer) input.value = input.value || ''; }
+    }
+    totalScore += score;
+    details.push({ stt: idx + 1, typeLabel, userAns, correctAns, result, score });
+  });
+  buildResult(details, totalScore);
+  const resultRecord = {
+    student: localStorage.getItem('imath_student_name') || '',
+    totalScore,
+    submittedAt: new Date().toISOString(),
+    examId: getExamId(),
+    attemptId: 'attempt_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    details
+  };
+  localStorage.setItem('imath_last_result', JSON.stringify(resultRecord));
+  saveRankingRecord(resultRecord);
+  document.getElementById('floatingSubmitBtn').style.display = 'none';
+}
+function buildResult(details, totalScore){
+  const name = localStorage.getItem('imath_student_name') || 'Chưa rõ';
+  document.getElementById('resultStudentLine').textContent = `Học sinh: ${name}`;
+  const mcCount = slides.filter(x => x.type === 'mc').length;
+  const tfCount = slides.filter(x => x.type === 'tf').length;
+  const saCount = slides.filter(x => x.type === 'short').length;
+  document.getElementById('resultSummary').innerHTML = `
+    <div class="summary-box"><div class="k">Học sinh</div><div class="v" style="font-size:20px">${escapeHtml(name)}</div></div>
+    <div class="summary-box"><div class="k">Tổng điểm</div><div class="v">${formatScore(totalScore)}</div></div>
+    <div class="summary-box"><div class="k">Số câu TN</div><div class="v">${mcCount}</div></div>
+    <div class="summary-box"><div class="k">Số câu Đ-S</div><div class="v">${tfCount}</div></div>
+    <div class="summary-box"><div class="k">Số câu TLN</div><div class="v">${saCount}</div></div>
+    <div class="summary-box"><div class="k">Thời điểm nộp</div><div class="v" style="font-size:20px">${escapeHtml(new Date().toLocaleString('vi-VN'))}</div></div>`;
+  document.getElementById('resultTableBody').innerHTML = details.map(d => `
+    <tr>
+      <td>${d.stt}</td>
+      <td>${escapeHtml(d.typeLabel)}</td>
+      <td>${escapeHtml(d.userAns)}</td>
+      <td>${escapeHtml(d.correctAns)}</td>
+      <td>${d.result ? '<span class="badge-ok">Đúng</span>' : '<span class="badge-no">Sai</span>'}</td>
+      <td>${formatScore(d.score)}</td>
+    </tr>`).join('');
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResultOverlay(){ document.getElementById('resultOverlay').classList.remove('show'); }
+function returnToHome(){
+  closeResultOverlay();
+  closeRankingOverlay();
+  examStarted = false;
+  examSubmitted = false;
+  currentSlide = 0;
+  stopBackgroundMusic();
+  document.body.classList.add('before-start','before-submit');
+  document.body.classList.remove('after-submit');
+  const startScreen = document.getElementById('startScreen');
+  if(startScreen) startScreen.style.display = 'flex';
+  const submitBtn = document.getElementById('floatingSubmitBtn');
+  if(submitBtn) submitBtn.style.display = '';
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    slide.classList.remove('active');
+    slide.dataset.answered = 'false';
+    slide.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-answer','correct','wrong','disabled'));
+    slide.querySelectorAll('.tf-row').forEach(row => {
+      delete row.dataset.userChoice;
+      row.querySelectorAll('.btn-tf').forEach(b => b.classList.remove('selected-answer','user-correct','user-wrong','reveal-true','reveal-false'));
+    });
+    slide.querySelectorAll('input.answer-input, .short-answer-area input').forEach(inp => {
+      inp.value = '';
+      inp.style.borderColor = '#cdddeb';
+    });
+    slide.querySelectorAll('.explanation-box').forEach(box => box.style.display = 'none');
+  });
+  const timers = document.querySelectorAll('.timer');
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  timers.forEach(el => {
+    el.classList.remove('running');
+    el.setAttribute('data-time','60');
+    el.textContent = '⏳ Bắt đầu (01:00)';
+  });
+  updateProgress();
+  const savedName = localStorage.getItem('imath_student_name') || '';
+  const input = document.getElementById('studentNameInput');
+  if(input){ input.value = ''; input.focus(); }
+  const badge = document.getElementById('studentBadge');
+  if(badge) badge.textContent = '👤 Học sinh: Chưa nhập';
+}
+
+let touchStartX = 0, touchEndX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+document.addEventListener('touchend', e => { if(document.activeElement?.tagName === 'INPUT') return; touchEndX = e.changedTouches[0].screenX; let diff = touchStartX - touchEndX; if (Math.abs(diff) > 60) { if (diff > 0) nextSlide(); else prevSlide(); } }, {passive: true});
+document.addEventListener('keydown', e => { if(!examStarted) return; if(e.key === 'ArrowRight') nextSlide(); if(e.key === 'ArrowLeft') prevSlide(); });
+window.addEventListener('DOMContentLoaded', function(){
+  try {
+    const savedName = localStorage.getItem('imath_student_name') || '';
+    document.getElementById('studentNameInput').value = savedName;
+    document.getElementById('studentBadge').textContent = '👤 Học sinh: ' + (savedName || 'Chưa nhập');
+    updateRankingSourceNote();
+    const data = [{"title": "Câu 1", "part": 1, "type": "mc", "content": "Giải phương trình $\\sin x=- \\frac{\\sqrt{3}}{2}$.", "images": [], "explanation": "Giải phương trình $\\sin x=- \\frac{\\sqrt{3}}{2}$. \n\nA. *$x=- \\frac{1}{3}\\pi + k2 \\pi, x=\\frac{4}{3}\\pi + k2 \\pi(k \\in \\mathbb{Z})$.\t   B. $x=\\frac{4}{3}\\pi + k\\pi, x=\\frac{1}{6}\\pi + k2 \\pi(k \\in \\mathbb{Z})$.\n    C. $x=\\frac{1}{6}\\pi + k2 \\pi, x=- \\frac{1}{6}\\pi + k2 \\pi(k \\in \\mathbb{Z})$.\t     D. $x=- \\frac{1}{3}\\pi + k\\pi, x=\\frac{4}{3}\\pi + k\\pi(k \\in \\mathbb{Z})$.\n\nLời giải:\n Chọn A \n  \n\n", "options": [{"label": "A", "text": "$x=- \\frac{1}{3}\\pi + k2 \\pi, x=\\frac{4}{3}\\pi + k2 \\pi(k \\in \\mathbb{Z})$.", "is_correct": true}, {"label": "B", "text": "$x=\\frac{4}{3}\\pi + k\\pi, x=\\frac{1}{6}\\pi + k2 \\pi(k \\in \\mathbb{Z})$.", "is_correct": false}, {"label": "C", "text": "$x=\\frac{1}{6}\\pi + k2 \\pi, x=- \\frac{1}{6}\\pi + k2 \\pi(k \\in \\mathbb{Z})$.", "is_correct": false}, {"label": "D", "text": "$x=- \\frac{1}{3}\\pi + k\\pi, x=\\frac{4}{3}\\pi + k\\pi(k \\in \\mathbb{Z})$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 2", "part": 1, "type": "mc", "content": "Cho cấp số nhân $(u_n)$ có ${u_{5}=3}$ và ${u_{6}=2}$. Tìm công bội $q$ cấp số nhân đã cho.", "images": [], "explanation": "Cho cấp số nhân $(u_n)$ có  ${u_{5}=3}$ và ${u_{6}=2}$. Tìm công bội $q$ cấp số nhân đã cho.\n\nA. ${q=1}$.\t   B. *${q=\\frac{2}{3}}$.\t    C. ${q=\\frac{3}{2}}$.\t     D. ${q=-1}$.\n\nLời giải:\n Chọn B \n  \n\n", "options": [{"label": "A", "text": "${q=1}$.", "is_correct": false}, {"label": "B", "text": "${q=\\frac{2}{3}}$.", "is_correct": true}, {"label": "C", "text": "${q=\\frac{3}{2}}$.", "is_correct": false}, {"label": "D", "text": "${q=-1}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 3", "part": 1, "type": "mc", "content": "Giải bất phương trình $\\log_{\\frac{7}{2}}(x+2)<4$.", "images": [], "explanation": "Giải bất phương trình $\\log_{\\frac{7}{2}}(x+2)<4$.\nA. *$-2<x<\\frac{2369}{16}$.\t   B. $x>\\frac{2369}{16}$.\t    C. $x<\\frac{2369}{16}$.\t     D. $-2\\le x<\\frac{2369}{16}$.\n\nLời giải:\n Chọn A \n Điều kiện xác định: $x+2>0\\Leftrightarrow x>-2$.\n\n$\\log_{\\frac{7}{2}}(x+2)<4\\Leftrightarrow x+2<\\frac{7}{2}^{4}=\\frac{2401}{16}$.\n\nSuy ra $x<\\frac{2401}{16}-2=\\frac{2369}{16}$.\n\nKết hợp với điều kiện xác định, ta được $-2<x<\\frac{2369}{16}$. \n\n", "options": [{"label": "A", "text": "$-2<x<\\frac{2369}{16}$.", "is_correct": true}, {"label": "B", "text": "$x>\\frac{2369}{16}$.", "is_correct": false}, {"label": "C", "text": "$x<\\frac{2369}{16}$.", "is_correct": false}, {"label": "D", "text": "$-2\\le x<\\frac{2369}{16}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 4", "part": 1, "type": "mc", "content": "Một xạ thủ bắn lần lượt 2 viên đạn vào một bia. Xác suất trúng đích của viên thứ nhất là ${0,6}$ và của viên thứ hai là ${0,52}$. Biết rằng kết quả của các lần bắn là độc lập với nhau. Tính xác suất của biến cố \"Cả hai lần bắn đều trúng đích\" (kết quả làm tròn đến hàng phần trăm).", "images": [], "explanation": "Một xạ thủ bắn lần lượt 2 viên đạn vào một bia. Xác suất trúng đích của viên thứ nhất là ${0,6}$ và của viên thứ hai là ${0,52}$. Biết rằng kết quả của các lần bắn là độc lập với nhau. Tính xác suất của biến cố \"Cả hai lần bắn đều trúng đích\" (kết quả làm tròn đến hàng phần trăm).\n\nA. ${0,21}$.\t   B. ${0,19}$.\t     C. ${0,29}$.\t     D. *${0,31}$.\n\nLời giải:\n Chọn D \n Gọi ${A}$ là biến cố viên thứ nhất bắn trúng. Ta có: $P(A)=0,6$.\n\nGọi ${B}$ là biến cố viên thứ hai bắn trúng. Ta có: $P(B)=0,52$.\n\nDo ${A}$ và ${B}$ là độc lập nên xác suất để cả hai lần bắn đều trúng đích là:\n\n$P(AB)=P(A).P(B)=0,6.0,52=0,31$ .\n \n\n", "options": [{"label": "A", "text": "${0,21}$.", "is_correct": false}, {"label": "B", "text": "${0,19}$.", "is_correct": false}, {"label": "C", "text": "${0,29}$.", "is_correct": false}, {"label": "D", "text": "${0,31}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 5", "part": 1, "type": "mc", "content": "Cho mẫu số liệu ghép nhóm về quãng đường chạy bộ (km) và số ngày chạy bộ như sau:\n\nKhoảng biến thiên của mẫu số liệu ghép nhóm là", "images": ["2026-04-14_21-36-52.png"], "explanation": "Cho mẫu số liệu ghép nhóm về quãng đường chạy bộ (km) và số ngày chạy bộ như sau:\n2026-04-14_21-36-52\n Khoảng biến thiên của mẫu số liệu ghép nhóm là\n\nA. *${5,0}$.\t   B. $ {6,0}$.\t    C. $ {2}$.\t     D. $ {7}$.\n\nLời giải:\n Chọn A\nKhoảng biến thiên của mẫu số liệu ghép nhóm là: $6,5 - 1,5=5,0$ \n\n", "options": [{"label": "A", "text": "${5,0}$.", "is_correct": true}, {"label": "B", "text": "$ {6,0}$.", "is_correct": false}, {"label": "C", "text": "$ {2}$.", "is_correct": false}, {"label": "D", "text": "$ {7}$.", "is_correct": false}], "correct_answer": "", "image_paths": ["2026-04-14_21-36-52.png"]}, {"title": "Câu 6", "part": 1, "type": "mc", "content": "Cho mẫu số liệu ghép nhóm về lương(triệu đồng) và số nhân viên như sau:\n\nTính phương sai của mẫu số liệu ghép nhóm trên (kết quả làm tròn đến hàng phần trăm).", "images": ["2026-04-14_21-37-02.png"], "explanation": "Cho mẫu số liệu ghép nhóm về lương(triệu đồng) và số nhân viên như sau:\n2026-04-14_21-37-02\n Tính phương sai của mẫu số liệu ghép nhóm trên (kết quả làm tròn đến hàng phần trăm).\n\nA. $ {51,00}$.\t   B. $ {50,83}$.\t    C. *${50,00}$.\t     D. $ {5,57}$.\n\nLời giải:\n Chọn C\nCác giá trị đại diện của mẫu số liệu là: 12,5; 17,5; 22,5; 27,5; 32,5\n\nTổng tần số là: $n=48$\n\nSố trung bình của mẫu số liệu ghép nhóm là:\n\n$\\overline{x}=\\dfrac{9.12,5+11.17,5+9.22,5+9.27,5+10.32,5}{ 48}=22,5$.\n\nPhương sai của mẫu số liệu ghép nhóm là:\n\n$S^2=\\dfrac{1}{48}(9.12,5^2+11.17,5^2+9.22,5^2+9.27,5^2+10.32,5^2)-22,5^2=50,00$. \n\n", "options": [{"label": "A", "text": "$ {51,00}$.", "is_correct": false}, {"label": "B", "text": "$ {50,83}$.", "is_correct": false}, {"label": "C", "text": "${50,00}$.", "is_correct": true}, {"label": "D", "text": "$ {5,57}$.", "is_correct": false}], "correct_answer": "", "image_paths": ["2026-04-14_21-37-02.png"]}, {"title": "Câu 7", "part": 1, "type": "mc", "content": "Biết $F(x)$ là một nguyên hàm của $f(x)$ thỏa mãn $ F(10)=5,F(16)=-2$. Tính $ \\int\\limits_{10}^{16} {f(x)\\mathrm{\\,d}x}$.", "images": [], "explanation": "Biết $F(x)$ là một nguyên hàm của $f(x)$ thỏa mãn $ F(10)=5,F(16)=-2$. Tính $  \\int\\limits_{10}^{16} {f(x)\\mathrm{\\,d}x}$.\n\nA. *$ {-7}$.\t   B. $ {3}$.\t    C. $ {7}$.\t     D. $ {-10}$.\nLời giải:\n Chọn A\n$  \\int\\limits_{10}^{16} {f(x)\\mathrm{\\,d}x}=F(16)-F(10)=-2-5=-7$ . \n\n", "options": [{"label": "A", "text": "$ {-7}$.", "is_correct": true}, {"label": "B", "text": "$ {3}$.", "is_correct": false}, {"label": "C", "text": "$ {7}$.", "is_correct": false}, {"label": "D", "text": "$ {-10}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 8", "part": 1, "type": "mc", "content": "Gọi ${S}$ là diện tích của hình phẳng giới hạn bởi các đường $y=f(x),y=0,x=-4,x=0$. Khẳng định nào sau đây đúng?", "images": [], "explanation": "Gọi ${S}$ là diện tích của hình phẳng giới hạn bởi các đường $y=f(x),y=0,x=-4,x=0$. Khẳng định nào sau đây đúng?\n\nA. *$S=\\int \\limits_{-4}^{0}|f(x)|\\mathrm{\\,d}x$.\t   B. $S=\\pi\\int \\limits_{-4}^{0} {[f(x)]^2}\\mathrm{\\,d}x$.\t    C. $S=\\int \\limits_{0}^{-4} f(x)\\mathrm{\\,d}x$.\t     D. $S=\\pi\\int \\limits_{-4}^{0} f(x)\\mathrm{\\,d}x$.\n\nLời giải:\n Chọn A \n $S=\\int \\limits_{-4}^{0}|f(x)|\\mathrm{\\,d}x$. \n\n", "options": [{"label": "A", "text": "$S=\\int \\limits_{-4}^{0}|f(x)|\\mathrm{\\,d}x$.", "is_correct": true}, {"label": "B", "text": "$S=\\pi\\int \\limits_{-4}^{0} {[f(x)]^2}\\mathrm{\\,d}x$.", "is_correct": false}, {"label": "C", "text": "$S=\\int \\limits_{0}^{-4} f(x)\\mathrm{\\,d}x$.", "is_correct": false}, {"label": "D", "text": "$S=\\pi\\int \\limits_{-4}^{0} f(x)\\mathrm{\\,d}x$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 9", "part": 1, "type": "mc", "content": "Tính thể tích ${V}$ của phần vật thể giới hạn bởi hai mặt phẳng $x=2$ và $x=6$, biết rằng khi cắt vật thể bởi mặt phẳng tùy ý vuông góc với trục ${Ox}$ tại điểm có hoành độ $x$ $(2\\le x\\le 6)$ thì được thiết diện là một hình vuông có cạnh là $x \\sqrt{7 x^{2} - 6}$.", "images": [], "explanation": "Tính thể tích ${V}$ của phần vật thể giới hạn bởi hai mặt phẳng $x=2$ và $x=6$,  biết rằng khi cắt vật thể bởi mặt phẳng tùy ý vuông góc với trục ${Ox}$ tại điểm có hoành độ $x$ $(2\\le x\\le 6)$  thì được thiết diện là một hình vuông có cạnh là $x \\sqrt{7 x^{2} - 6}$.\nA. ${ \\frac{52143}{5}}$.\t   B. *${ \\frac{52128}{5}}$.\t     C. ${ 2144}$.\t     D. ${ 22815}$.\nLời giải:\n Chọn B\nThể tích khối tròn xoay xác định bởi: $  \\int\\limits_{2}^{6} {\\left(x \\sqrt{7 x^{2} - 6}\\right)^2\\mathrm{\\,d}x}=$${ \\frac{52128}{5}}$. \n\n", "options": [{"label": "A", "text": "${ \\frac{52143}{5}}$.", "is_correct": false}, {"label": "B", "text": "${ \\frac{52128}{5}}$.", "is_correct": true}, {"label": "C", "text": "${ 2144}$.", "is_correct": false}, {"label": "D", "text": "${ 22815}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 10", "part": 1, "type": "mc", "content": "Cho hàm số $y=f(x)$ xác định với mọi $x\\ne 0$ và có bảng xét dấu $f'(x)$ như hình vẽ dưới đây. Hàm số nghịch biến trên khoảng nào trong các khoảng sau?", "images": ["2026-04-14_21-37-09.png"], "explanation": "Cho hàm số $y=f(x)$ xác định với mọi $x\\ne 0$ và có bảng xét dấu $f'(x)$ như hình vẽ dưới đây. Hàm số nghịch biến trên khoảng nào trong các khoảng sau?\n\n\n2026-04-14_21-37-09\n\nA. *$(-\\infty;-2)$.\t   B. $(-\\infty;+\\infty)$.\t    C. $(-4; +\\infty)$.\t     D. $(-\\infty;4)$.\n\nLời giải:\n Chọn A \n Hàm số đã cho nghịch biến trên khoảng $(-\\infty;-2)$. \n\n", "options": [{"label": "A", "text": "$(-\\infty;-2)$.", "is_correct": true}, {"label": "B", "text": "$(-\\infty;+\\infty)$.", "is_correct": false}, {"label": "C", "text": "$(-4; +\\infty)$.", "is_correct": false}, {"label": "D", "text": "$(-\\infty;4)$.", "is_correct": false}], "correct_answer": "", "image_paths": ["2026-04-14_21-37-09.png"]}, {"title": "Câu 11", "part": 1, "type": "mc", "content": "Tìm đường tiệm cận xiên của đồ thị hàm số $y=\\dfrac{- 8 x^{2} - 22 x + 16}{- 2 x - 7}$.", "images": [], "explanation": "Tìm đường tiệm cận xiên của đồ thị hàm số $y=\\dfrac{- 8 x^{2} - 22 x + 16}{- 2 x - 7}$.\n\nA. $y=6 x - 1$.\t   B. $y=4 x - 4$.\t    C. $y=- 2 x - 7$.\t     D. *$y=4 x - 3$.\n\nLời giải:\n Chọn D \n Ta có $y=\\dfrac{- 8 x^{2} - 22 x + 16}{- 2 x - 7}=4 x - 3 - \\frac{5}{- 2 x - 7}$.\n\n$\\mathop{\\lim}\\limits_{x \\to  + \\infty } \\left[y -(4 x - 3)\\right]=\\mathop{\\lim}\\limits_{x \\to  + \\infty } - \\frac{5}{- 2 x - 7}=0$.\n\nĐường tiệm cận xiên của đồ thị hàm số là $y=4 x - 3$. \n\n", "options": [{"label": "A", "text": "$y=6 x - 1$.", "is_correct": false}, {"label": "B", "text": "$y=4 x - 4$.", "is_correct": false}, {"label": "C", "text": "$y=- 2 x - 7$.", "is_correct": false}, {"label": "D", "text": "$y=4 x - 3$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 12", "part": 1, "type": "mc", "content": "Cho hình hộp ${ABCD.EFGH}$. Các véctơ có điểm đầu và điểm cuối là các đỉnh của hình hộp và bằng véctơ $\\overrightarrow{GD}$ là các véctơ nào sau đây", "images": ["2026-04-14_21-37-13.png"], "explanation": "Cho hình hộp ${ABCD.EFGH}$. Các véctơ có điểm đầu và điểm cuối là các đỉnh của hình hộp và bằng véctơ $\\overrightarrow{GD}$ là các véctơ nào sau đây\n2026-04-14_21-37-13\n\nA. $\\overrightarrow{EF}$.\t   B. $\\overrightarrow{EB}$.\t     C. $\\overrightarrow{BE}$.\t     D. *$\\overrightarrow{FA}$.\n\nLời giải:\n Chọn D \n $\\overrightarrow{FA}$ là khẳng định đúng. \n\n", "options": [{"label": "A", "text": "$\\overrightarrow{EF}$.", "is_correct": false}, {"label": "B", "text": "$\\overrightarrow{EB}$.", "is_correct": false}, {"label": "C", "text": "$\\overrightarrow{BE}$.", "is_correct": false}, {"label": "D", "text": "$\\overrightarrow{FA}$.", "is_correct": true}], "correct_answer": "", "image_paths": ["2026-04-14_21-37-13.png"]}, {"title": "Câu 1", "part": 2, "type": "tf", "content": "Hai chiếc khinh khí cầu bay lên từ cùng một địa điểm. Chiếc thứ nhất cách điểm xuất phát ${1,6}$ km về phía nam và ${1}$ km về phía đông, đồng thời cách mặt đất ${0,8}$ km. Chiếc thứ hai nằm cách điểm xuất phát ${1,8}$ km về phía bắc và ${1,9}$ km về phía tây, đồng thời cách mặt đất ${0,3}$ km. Chọn hệ trục ${Oxyz}$ với gốc ${O}$ đặt tại điểm xuất phát của hai khinh khí cầu, mặt phẳng $(Oxy)$ trùng với mặt đất với trục ${Ox}$ hướng về phía nam, trục ${Oy}$ hướng về phía đông và trục ${Oz}$ hướng thẳng đứng lên trời, đơn vị đo lấy theo kilomet. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần mười):", "images": [], "explanation": "Hai chiếc khinh khí cầu bay lên từ cùng một địa điểm. Chiếc thứ nhất cách điểm xuất phát ${1,6}$ km về phía nam và ${1}$ km về phía đông, đồng thời cách mặt đất ${0,8}$ km. Chiếc thứ hai nằm cách điểm xuất phát ${1,8}$ km về phía bắc và ${1,9}$ km về phía tây, đồng thời cách mặt đất ${0,3}$ km. Chọn hệ trục ${Oxyz}$ với gốc ${O}$ đặt tại điểm xuất phát của hai khinh khí cầu, mặt phẳng $(Oxy)$ trùng với mặt đất với trục ${Ox}$ hướng về phía nam, trục ${Oy}$ hướng về phía đông và trục ${Oz}$ hướng thẳng đứng lên trời, đơn vị đo lấy theo kilomet. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần mười):\na) * Toạ độ khinh khí cầu thứ nhất là $(1,6;1;0,8)$.\nb) * Toạ độ khinh khí cầu thứ hai là $(-1,8;-1,9;0,3)$.\nc) * Khoảng cách từ điểm xuất phát đến khinh khí cầu thứ nhất bằng ${2,0}$ km.\nd) Khoảng cách hai chiếc khinh khí cầu là ${4,8}$ km.\n\nLời giải:\n a-đúng, b-đúng, c-đúng, d-sai.\n\n\n a) Khẳng định đã cho là khẳng định đúng.\n\n Toạ độ khinh khí cầu thứ nhất là $(1,6;1;0,8)$.\nb) Khẳng định đã cho là khẳng định đúng.\n\n Toạ độ khinh khí cầu thứ hai là $(-1,8;-1,9;0,3)$.\nc) Khẳng định đã cho là khẳng định đúng.\n\n $A(1,6;1;0,8)\\Rightarrow OA=\\sqrt{1,6^2+1^2+0,8^2}=2,0$.\nd) Khẳng định đã cho là khẳng định sai.\n\n Khoảng cách hai chiếc khinh khí cầu là: $AB=4,5$ km\n \n\n", "options": [{"label": "a)", "text": "Toạ độ khinh khí cầu thứ nhất là $(1,6;1;0,8)$.", "is_correct": true}, {"label": "b)", "text": "Toạ độ khinh khí cầu thứ hai là $(-1,8;-1,9;0,3)$.", "is_correct": true}, {"label": "c)", "text": "Khoảng cách từ điểm xuất phát đến khinh khí cầu thứ nhất bằng ${2,0}$ km.", "is_correct": true}, {"label": "d)", "text": "Khoảng cách hai chiếc khinh khí cầu là ${4,8}$ km.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 2", "part": 2, "type": "tf", "content": "Bạn Đào phải thực hiện hai thí nghiệm liên tiếp. Thí nghiệm thứ nhất có xác suất thành công là 0,55. Nếu thí nghiệm thứ nhất thành công thì xác suất thành công của thí nghiệm thứ hai là 0,59. Nếu thí nghiệm thứ nhất không thành công thì xác suất thành công của thí nghiệm thứ hai là 0,82. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần trăm):", "images": [], "explanation": "Bạn Đào phải thực hiện hai thí nghiệm liên tiếp. Thí nghiệm thứ nhất có xác suất thành công là 0,55. Nếu thí nghiệm thứ nhất thành công thì xác suất thành công của thí nghiệm thứ hai là 0,59. Nếu thí nghiệm thứ nhất không thành công thì xác suất thành công của thí nghiệm thứ hai là 0,82. Xét tính đúng-sai của các khẳng định sau (kết quả làm tròn đến hàng phần trăm):\n\na) Xác suất để thí nghiệm thứ nhất không thành công là 0,55.\nb) Xác suất để thí nghiệm thứ nhất và thí nghiệm thứ hai đều thành công là 0,52.\nc) Xác suất để thí nghiệm thứ hai không thành công là 0,41.\nd) Biết rằng thí nghiệm thứ hai thành công, xác suất để thí nghiệm thứ nhất thành công là 0,57.\n\nLời giải:\n a-sai, b-sai, c-sai, d-sai.\n\n\n a) Khẳng định đã cho là khẳng định sai.\n\n Xác suất để thí nghiệm thứ nhất không thành công là $1-0,55=0,45$.\nb) Khẳng định đã cho là khẳng định sai.\n\n Gọi A:\"Thí nghiệm thứ nhất thành công\", B:\"Thí nghiệm thứ hai thành công\".\n\n$P(AB)=0,55.0,59=0,32$.\nc) Khẳng định đã cho là khẳng định sai.\n\n $P(\\overline{B})=0,55.0,41+0,45.0,18=0,31$.\nd) Khẳng định đã cho là khẳng định sai.\n\n $P(A|B)=\\dfrac{P(AB)}{P(B)}=\\dfrac{0,55.0,59}{0,55.0,59+0,45.0,82}=0,47$.\n \n\n", "options": [{"label": "a)", "text": "Xác suất để thí nghiệm thứ nhất không thành công là 0,55.", "is_correct": false}, {"label": "b)", "text": "Xác suất để thí nghiệm thứ nhất và thí nghiệm thứ hai đều thành công là 0,52.", "is_correct": false}, {"label": "c)", "text": "Xác suất để thí nghiệm thứ hai không thành công là 0,41.", "is_correct": false}, {"label": "d)", "text": "Biết rằng thí nghiệm thứ hai thành công, xác suất để thí nghiệm thứ nhất thành công là 0,57.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 3", "part": 2, "type": "tf", "content": "Khu vực trung tâm một quảng trường có dạng hình tròn đường kính ${AB}$ bằng ${16}$ m. Người ta trang trí khu vực này bằng hai đường Parabol đối xứng nhau qua ${AB}$, nằm trong hình tròn, đi qua các điểm ${A}$, ${B}$ và có đỉnh ${I}$ cách mép hình tròn ${3}$ m. Phần giới hạn bởi hai parabol được trồng hoa với chi phí 209 nghìn đồng cho 1 mét vuông, phần còn lại được lát gạch hoa với chi phí 559 nghìn đồng cho 1 mét vuông. Gán hệ trục tọa độ như hình vẽ bên (đơn vị trên các trục là mét).\n\nXét tính đúng-sai của các khẳng định sau:", "images": ["2026-04-14_21-37-19.png"], "explanation": "Khu vực trung tâm một quảng trường có dạng hình tròn đường kính ${AB}$ bằng ${16}$ m. Người ta trang trí khu vực này bằng hai đường Parabol đối xứng nhau qua ${AB}$, nằm trong hình tròn,  đi qua các điểm ${A}$, ${B}$ và có đỉnh ${I}$ cách mép hình tròn ${3}$ m.  Phần giới hạn bởi hai parabol được trồng hoa với chi phí 209 nghìn đồng cho 1 mét vuông,  phần còn lại được lát gạch hoa với chi phí 559 nghìn đồng cho 1 mét vuông.  Gán hệ trục tọa độ như hình vẽ bên (đơn vị trên các trục là mét).\n\n Xét tính đúng-sai của các khẳng định sau:\n2026-04-14_21-37-19\na) Với hệ trục như trên ta có $I(0;-5), A(16;0), B(-16,0)$.\nb) Parabol có đỉnh ${I}$ và  bề lõm hướng lên có phương trình là $y=\\frac{133}{64}x^2-5$.\nc) Diện tích phần trồng hoa giới hạn bởi hai parabol là ${\\frac{160}{3}}$.\nd) *Tổng chi phí để trồng hoa và lát gạch cho khu vực này là 75 triệu (kết quả làm tròn đến hàng đơn vị của triệu).\n\nLời giải:\n a-sai, b-sai, c-sai, d-đúng.\n\n\n a) Khẳng định đã cho là khẳng định sai.\n\n Với hệ trục như trên ta có $I(0;-5), A(8;0), B(-8,0)$\nb) Khẳng định đã cho là khẳng định đúng.\n\n Phương trình của parabol có đỉnh $I(0;-5)$ và bề lõm hướng lên có dạng $y=ax^2-5$ với $a>0$.\n\nParabol qua $A(8;0)$ nên: $a.64-5=0\\Rightarrow a=\\frac{5}{64}$.\n\nPhương trình của parabol là: $y=\\frac{5}{64}x^2-5$.\nc) Khẳng định đã cho là khẳng định sai.\n\n Diện tích phần trồng hoa giới hạn bởi hai parabol là:\n\n$S_1=2\\int \\limits_{-8}^{8}|\\frac{5}{64}x^2-5|dx=\\frac{320}{3}$.\nd) Khẳng định đã cho là khẳng định đúng.\n\n Diện tích phần trồng hoa giới hạn bởi hai parabol là:\n\n$S_1=2\\int \\limits_{-8}^{8}|\\frac{5}{64}x^2-5|dx=\\frac{320}{3}$.\n\nDiện tích phần còn lại để lát gạch là:\n\n$S_2=\\pi.8^2-\\frac{320}{3}=64\\pi-\\frac{320}{3}$.\n\nVậy tổng chi phí để làm khu vực trung tâm quảng trường là:\n\n$\\frac{320}{3}.209000+(64\\pi-\\frac{320}{3}).559000\\equiv 75$ (triệu đồng).\n \n\n", "options": [{"label": "a)", "text": "Với hệ trục như trên ta có $I(0;-5), A(16;0), B(-16,0)$.", "is_correct": false}, {"label": "b)", "text": "Parabol có đỉnh ${I}$ và bề lõm hướng lên có phương trình là $y=\\frac{133}{64}x^2-5$.", "is_correct": false}, {"label": "c)", "text": "Diện tích phần trồng hoa giới hạn bởi hai parabol là ${\\frac{160}{3}}$.", "is_correct": false}, {"label": "d)", "text": "Tổng chi phí để trồng hoa và lát gạch cho khu vực này là 75 triệu (kết quả làm tròn đến hàng đơn vị của triệu).", "is_correct": true}], "correct_answer": "", "image_paths": ["2026-04-14_21-37-19.png"]}, {"title": "Câu 4", "part": 2, "type": "tf", "content": "Một quán cà phê đang bán mỗi cốc cà phê với giá 22000 đồng một cốc, mỗi ngày bán trung bình được 110 cốc. Sau khi khảo sát thị trường, người quản lý thấy rằng nếu tăng giá mỗi cốc thêm 2000 đồng thì thì lượng tiêu thụ giảm 10 cốc/ngày. Biết chi phí cho mỗi cốc cà phê là 14000 đồng. Gọi số tiền cần tăng giá mỗi cốc cà phê là ${x}$ (đơn vị: nghìn đồng).\n\nXét tính đúng-sai của các khẳng định sau:", "images": [], "explanation": "Một quán cà phê đang bán mỗi cốc cà phê với giá 22000 đồng một cốc, mỗi ngày bán trung bình được 110 cốc. Sau khi khảo sát thị trường, người quản lý thấy rằng nếu tăng giá mỗi cốc thêm 2000 đồng thì thì lượng tiêu thụ giảm 10 cốc/ngày. Biết chi phí cho mỗi cốc cà phê là 14000 đồng. Gọi số tiền cần tăng giá mỗi cốc cà phê là ${x}$ (đơn vị: nghìn đồng).\n\n Xét tính đúng-sai của các khẳng định sau:\n\na) * Nếu bán với giá 22000 thì tiền lãi mỗi cốc cà phê là 8000 (đồng).\nb) * Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng tiêu thụ giảm đi ${5x}$ cốc ngày.\nc) Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng bán ra mỗi ngày là $110-7x$ cốc.\nd) Để lợi nhuận thu về cao nhất cần tăng thêm 12000 (đồng) mỗi cốc cà phê.\n\nLời giải:\n a-đúng, b-đúng, c-sai, d-sai.\n\n\n a) Khẳng định đã cho là khẳng định đúng.\n\n  Nếu bán với giá 22000 thì tiền lãi mỗi cốc cà phê là: $22000-14000=8000$ (đồng)\nb) Khẳng định đã cho là khẳng định đúng.\n\n Vì cứ tăng giá thêm 2 (nghìn đồng) thì quán bán ra giảm 10 cốc nên tăng ${x}$ (nghìn đồng) thì quán bị giảm đi bằng $\\dfrac{10x}{2}={5x}$ cốc.\n\n\nc) Khẳng định đã cho là khẳng định sai.\n\n Tăng ${x}$ (nghìn đồng) thì quán bị giảm đi ${5x}$ cốc.\n\n Do đó tổng số cốc cà phê bán ra mỗi ngày là: $110-5x$ cốc.\n\n\nd) Khẳng định đã cho là khẳng định sai.\n\n  Gọi số tiền cần tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng).\n\n Vì cứ tăng giá thêm 2 (nghìn đồng) thì quán bán ra giảm 10 cốc nên tăng ${x}$ (nghìn đồng) thì quán bị giảm đi ${5x}$ cốc.\n\n Do đó tổng số cốc cà phê bán ra mỗi ngày là: $110-5x$ cốc.\n\n Lúc đầu bán với giá 22 (nghìn đồng), mỗi cốc có lãi 8 (nghìn đồng).\n\n Sau khi tăng giá, mỗi cốc thu được số lãi là: $8+x$ (nghìn đồng).\n\n Do đó tổng số lợi nhuận một ngày thu được sau khi tăng giá là:\n\n$f(x)=(110-5x)(8+x)=- 5 x^{2} + 70 x + 880$.\n\n$f'(x)=70 - 10 x$.\n\n$f'(x)=0\\Leftrightarrow 70 - 10 x=0\\Leftrightarrow x=7$.\n\nLập bảng biến thiên ta thấy $f(x)$ đạt giá trị lớn nhất khi $x=7$.\n\n Vậy cần tăng thêm 7 đồng cho mỗi cốc để được lợi nhuận cao nhất.\n \n\n", "options": [{"label": "a)", "text": "Nếu bán với giá 22000 thì tiền lãi mỗi cốc cà phê là 8000 (đồng).", "is_correct": true}, {"label": "b)", "text": "Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng tiêu thụ giảm đi ${5x}$ cốc ngày.", "is_correct": true}, {"label": "c)", "text": "Nếu tăng giá mỗi cốc cà phê là ${x}$ (nghìn đồng) thì số lượng bán ra mỗi ngày là $110-7x$ cốc.", "is_correct": false}, {"label": "d)", "text": "Để lợi nhuận thu về cao nhất cần tăng thêm 12000 (đồng) mỗi cốc cà phê.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 1", "part": 3, "type": "short", "content": "Một cơ sở sản xuất khăn mặt đang bán mỗi chiếc khăn với giá 16000 đồng một chiếc và mỗi tháng cơ sở bán được trung bình 1600 chiếc khăn. Cơ sở sản xuất đang có kế hoạch tăng giá bán để có lợi nhận tốt hơn. Sau khi tham khảo thị trường, người quản lý thấy rằng nếu từ mức giá 16000 đồng mà cứ tăng giá thêm 1000 đồng thì mỗi tháng sẽ bán ít hơn 80 chiếc. Biết vốn sản xuất một chiếc khăn không thay đổi là 10000 đồng. Tìm số tiền cần tăng (đơn vị: ngàn đồng) để lợi nhuận là cao nhất.", "images": [], "explanation": "Một cơ sở sản xuất khăn mặt đang bán mỗi chiếc khăn với giá 16000 đồng một chiếc và mỗi tháng cơ sở bán được trung bình 1600 chiếc khăn. Cơ sở sản xuất đang có kế hoạch tăng giá bán để có lợi nhận tốt hơn. Sau khi tham khảo thị trường, người quản lý thấy rằng nếu từ mức giá 16000 đồng mà cứ tăng giá thêm 1000 đồng thì mỗi tháng sẽ bán ít hơn 80 chiếc. Biết vốn sản xuất một chiếc khăn không thay đổi là 10000 đồng. Tìm số tiền cần tăng (đơn vị: ngàn đồng) để lợi nhuận là cao nhất.\n\nLời giải:\n  Gọi số tiền cần tăng giá mỗi chiếc khăn là ${x}$ (nghìn đồng).\n\n Vì cứ tăng giá thêm 1 (nghìn đồng) thì số khăn bán ra giảm 80 chiếc nên tăng ${x}$ (nghìn đồng) thì số khăn bán ra giảm ${80x}$ chiếc.\n\n Do đó tổng số khăn bán ra mỗi tháng là: $1600-80x$ chiếc.\n\n Lúc đầu bán với giá 16 (nghìn đồng), mỗi chiếc khăn có lãi 6 (nghìn đồng).\n\n Sau khi tăng giá, mỗi chiếc khăn thu được số lãi là: $6+ x$ (nghìn đồng).\n\n Do đó tổng số lợi nhuận một tháng thu được sau khi tăng giá là:\n\n$f(x)=(1600-80x)(6+x)=- 80 x^{2} + 1120 x + 9600$.\n\n$f'(x)=1120 - 160 x$.\n\n$f'(x)=0\\Leftrightarrow 1120 - 160 x=0\\Leftrightarrow x=7$.\n\nLập bảng biến thiên ta thấy $f(x)$ đạt giá trị lớn nhất khi $x=7$.\n\n Vậy cần tăng thêm 7 đồng cho mỗi chiếc khăn để được lợi nhuận cao nhất. \nĐáp án: 7\n\n", "options": [], "correct_answer": "7", "image_paths": []}, {"title": "Câu 2", "part": 3, "type": "short", "content": "Tại một nhà máy, gọi $C(x)$ là tổng chi phí (tính theo triệu đồng) để sản xuất $x$ tấn sản phẩm Y trong một tháng. Khi đó, đạo hàm $C'(x)$, gọi là chi phí cận biên, cho biết tốc độ tăng tổng chi phí theo lượng sản phẩm được sản xuất. Giả sử chi phí cận biên (tính theo triệu đồng trên tấn) của nhà máy được ước lượng bởi công thức $C^{\\prime}(x)=12-0,19x+0,00055x^2$ với $0 \\leq x \\leq 100$.\n\nBiết rằng $C(0)=36$ triệu đồng, gọi là chi phí cố định. Tính tổng chi phí khi nhà máy sản xuất ${92}$ tấn sản phẩm Y trong tháng (kết quả làm tròn đến hàng đơn vị).", "images": [], "explanation": "Tại một nhà máy, gọi $C(x)$ là tổng chi phí (tính theo triệu đồng) để sản xuất $x$ tấn sản phẩm Y trong một tháng. Khi đó, đạo hàm $C'(x)$, gọi là chi phí cận biên, cho biết tốc độ tăng tổng chi phí theo lượng sản phẩm được sản xuất. Giả sử chi phí cận biên (tính theo triệu đồng trên tấn) của nhà máy được ước lượng bởi công thức $C^{\\prime}(x)=12-0,19x+0,00055x^2$ với  $0 \\leq x \\leq 100$.\n\nBiết rằng $C(0)=36$ triệu đồng, gọi là chi phí cố định. Tính tổng chi phí khi nhà máy sản xuất ${92}$ tấn sản phẩm Y trong tháng (kết quả làm tròn đến hàng đơn vị).\nLời giải:\n $C(92)-C(0)=\\int \\limits_{0}^{92}C^{\\prime}(x)\\mathrm{\\,d}x=\\int \\limits_{0}^{92}(12-0,19x+0,00055x^2)\\mathrm{\\,d}x$\n\n$=442,68$.\n\nSuy ra: $C(92)=36+442,68=479$. \nĐáp án: 479\n\n", "options": [], "correct_answer": "479", "image_paths": []}, {"title": "Câu 3", "part": 3, "type": "short", "content": "Cho hai biến cố ${A}$ và ${B}$ có $P(A)=0,48, P(B)=0,61, P(AB)= 0,44$. Tính xác suất $P(\\overline{A}|B)$ (kết quả làm tròn đến hàng phần trăm).", "images": [], "explanation": "Cho hai biến cố ${A}$ và ${B}$ có $P(A)=0,48, P(B)=0,61, P(AB)= 0,44$. Tính xác suất $P(\\overline{A}|B)$ (kết quả làm tròn đến hàng phần trăm).\n\nLời giải:\n Ta có $P(A|B) = \\dfrac{P(AB)}{P(B) } = \\dfrac{0,44 }{0,61}=0,72$.\n\n$P(\\overline{A}|B)=1-P(A|B)=1-0,72=0,28$. \nĐáp án: 0,28\n\n", "options": [], "correct_answer": "0,28", "image_paths": []}, {"title": "Câu 4", "part": 3, "type": "short", "content": "Cho hình hộp chữ nhật ${ABCD.A'B'C'D'}$ có đáy là hình vuông cạnh bằng ${1}$, $AA'=3$. Tính khoảng cách giữa hai đường thẳng ${BD}$ và ${CD'}$ (kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho hình hộp chữ nhật ${ABCD.A'B'C'D'}$ có đáy là hình vuông cạnh bằng ${1}$, $AA'=3$. Tính khoảng cách giữa hai đường thẳng ${BD}$ và ${CD'}$ (kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n 2026-04-14_21-37-27\nChọn hệ trục tọa độ ${Axyz}$ sao cho ${B}$ thuộc tia ${Ax}$, ${D}$ thuộc tia ${Ay}$, ${A'}$ thuộc tia ${Az}$.\n\n $A(0;0;0), B(1;0;0), C(1;1;0), D(0;1;0), D'(0;1;3)$.\n\n $\\overrightarrow{BD}=(-1,1,0), \\overrightarrow{CD'}=(-1,0,3)$.\n\n $\\overrightarrow{BC}=(0,1,0)$.\n\n$d(BD,CD')=\\dfrac{|[\\overrightarrow{BD},\\overrightarrow{CD'}].\\overrightarrow{BC}|}{|[\\overrightarrow{BD},\\overrightarrow{CD'}]|}=0,7$. \nĐáp án: 0,7\n\n", "options": [], "correct_answer": "0,7", "image_paths": []}, {"title": "Câu 5", "part": 3, "type": "short", "content": "Một máy phát tín hiệu ${P}$ được đặt cố định ở một địa điểm và ta có thể nhận được tín hiệu của máy phát này trong phạm vi của một mặt cầu với bán kính ${R}$ của nó. Một người cầm máy dò tín hiệu ${A}$ chuyển động trên đường thẳng $d$. Nếu chọn điểm đặt máy phát tín hiệu ${P}$ là gốc tọa độ ${O}$ của hệ trục tọa độ ${Oxyz}$ thì máy dò ${A}$ di chuyển theo đường thẳng có phương trình $\\begin{cases}\nx=-1+3 t\\\\\ny=5- 3 t\\\\\nz=-1+2 t\n\\end{cases}$ trong đó ${t}$ (h) là thời gian chuyển động. Mặt cầu giới hạn phạm vi nhận tín hiệu của máy dò ${A}$ tại thời điểm nó gần máy phát tín hiệu ${P}$ nhất có tâm $I(a;b;c)$. Tính $P=a+b+c$ (kết quả làm tròn đến hàng phần mười).", "images": ["2026-04-14_21-37-31.png"], "explanation": "Một máy phát tín hiệu ${P}$ được đặt cố định ở một địa điểm và ta có thể nhận được tín hiệu của máy phát này trong phạm vi của một mặt cầu với bán kính ${R}$ của nó. Một người cầm máy dò tín hiệu ${A}$ chuyển động trên đường thẳng $d$. Nếu chọn điểm đặt máy phát tín hiệu ${P}$ là gốc tọa độ ${O}$ của hệ trục tọa độ ${Oxyz}$ thì máy dò ${A}$ di chuyển theo đường thẳng có phương trình $\\begin{cases}\nx=-1+3 t\\\\\ny=5- 3 t\\\\\nz=-1+2 t\n\\end{cases}$ trong đó ${t}$ (h) là thời gian chuyển động. Mặt cầu giới hạn phạm vi nhận tín hiệu của máy dò ${A}$ tại thời điểm nó gần máy phát tín hiệu ${P}$ nhất có tâm $I(a;b;c)$. Tính $P=a+b+c$ (kết quả làm tròn đến hàng phần mười).\n2026-04-14_21-37-31\n\nLời giải:\n Vị trí của máy dò tại thời điểm $t$ là: $A(-1+3 t;5- 3 t;-1+2 t).$\n\n$OA^2=(3 t - 1)^2+(5 - 3 t)^2+(2 t - 1)^2=22 t^{2} - 40 t + 27$.\n\n${OA}$ đạt giá trị nhỏ nhất khi:\n\n$t_0=-\\dfrac{b}{2a}=\\frac{10}{11}.$\n\nKhi đó tâm mặt cầu tại thời điểm gần nhất là:\n\n$I\\left(\\frac{19}{11};\\frac{25}{11};\\frac{9}{11}\\right).$\n\n$a+b+c=4,8.$ \nĐáp án: 4,8\n\n", "options": [], "correct_answer": "4,8", "image_paths": ["2026-04-14_21-37-31.png"]}, {"title": "Câu 6", "part": 3, "type": "short", "content": "Một chất điểm ${A}$ xuất phát từ ${O}$, chuyển động thẳng với vận tốc biến thiên theo thời gian bởi quy luật $v_A(t)=\\dfrac{1}{240}t^2+\\dfrac{5}{6}t\\, (\\mathrm{m/s})$, trong đó $t$ (giây) là khoảng thời gian tính từ lúc ${A}$ bắt đầu chuyển động. Từ trạng thái nghỉ, một chất điểm ${B}$ cũng xuất phát từ ${O}$, chuyển động thẳng cùng hướng với ${A}$ nhưng chậm hơn 6 giây so với ${A}$ và có gia tốc không đổi bằng $a\\,(\\mathrm{m/s^2})$ (với $a$ là hằng số). Sau khi ${B}$ xuất phát được 12 giây thì đuổi kịp ${A}$. Vận tốc của ${B}$ tại thời điểm đuổi kịp $A$ bằng bao nhiêu (m/s) (kết quả làm tròn đến hàng phần mười)?", "images": [], "explanation": "Một chất điểm ${A}$ xuất phát từ ${O}$, chuyển động thẳng với vận tốc biến thiên theo thời gian bởi quy luật $v_A(t)=\\dfrac{1}{240}t^2+\\dfrac{5}{6}t\\, (\\mathrm{m/s})$, trong đó $t$ (giây) là khoảng thời gian tính từ lúc ${A}$ bắt đầu chuyển động. Từ trạng thái nghỉ, một chất điểm ${B}$ cũng xuất phát từ ${O}$, chuyển động thẳng cùng hướng với ${A}$ nhưng chậm hơn 6 giây so với ${A}$ và có gia tốc không đổi bằng $a\\,(\\mathrm{m/s^2})$ (với $a$ là hằng số). Sau khi ${B}$ xuất phát được 12 giây thì đuổi kịp ${A}$. Vận tốc của ${B}$ tại thời điểm đuổi kịp $A$ bằng bao nhiêu (m/s) (kết quả làm tròn đến hàng phần mười)?\n\nLời giải:\n Gọi $t$ (giây) là thời gian tính từ lúc A xuất phát. Khi B đuổi kịp A thì $t=18$ (vì $B$ xuất phát chậm hơn 6 giây và chạy 12 giây).\n\nQuãng đường A đi được đến thời điểm $t=18$ là:\n\n$s_A=\\int_0^{18}\\left(\\dfrac{1}{240}t^2+\\dfrac{5}{6}t\\right)dt=\\frac{1431}{10}.$\n\nChất điểm B xuất phát từ nghỉ và nhanh dần đều với gia tốc $a$ nên sau 12 giây, quãng đường B đi được là:\n\n$s_B=\\dfrac{1}{2}a\\,12^2.$\n\nVì $B$ đuổi kịp A nên $s_A=s_B$:\n\n$\\frac{1431}{10}=\\dfrac{1}{2}a\\,12^2\\Rightarrow a=\\dfrac{2s_A}{12^2}=\\dfrac{159}{80}.$\n\nVận tốc của B tại thời điểm đuổi kịp (sau 12 giây kể từ lúc B xuất phát) là:\n\n$v_B=a\\,12=23,9\\,\\mathrm{(m/s)}.$ \nĐáp án: 23,9\n\n", "options": [], "correct_answer": "23,9", "image_paths": []}];
+    initSlides(data); initImageZoom();
+  } catch(err) {
+    document.body.innerHTML = "<div style='padding:30px; text-align:center; font-family:sans-serif;'><h2 style='color:#dc2626; font-size:24px;'>⚠️ LỖI HIỂN THỊ</h2><p style='font-size:18px; color:#334155;'>Không thể tải giao diện bài thi.</p></div>";
+  }
+});
+</script>
+</body>
+</html>
